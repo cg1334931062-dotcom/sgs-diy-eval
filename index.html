@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SgsEval Pro · 王者荣耀同人三国杀 DIY 量化评估平台</title>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --bg-sub: #EFECE4;
+    --surface: #FFFFFF;
+    --surface-soft: #FCFBFA;
+    --ink: #1C1917;
+    --ink-2: #44403C;
+    --ink-3: #78716C;
+    --ink-4: #A8A29E;
+    --line: #E4DFD4;
+    --line-strong: #D0C9BA;
+    --accent: #B45309;
+    --accent-soft: #FEF3C7;
+    --f-战: #C2412D;
+    --f-刺: #6D4596;
+    --f-法: #2E5FA8;
+    --f-射: #1F7A65;
+    --f-辅: #4A5E6A;
+    --good: #15803D;
+    --warn: #B45309;
+    --bad: #B91C1C;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(28,25,23,0.04), 0 4px 14px rgba(28,25,23,0.03);
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "Roboto Mono", ui-monospace, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body {
+    background-image: radial-gradient(rgba(28,25,23,0.04) 1px, transparent 0);
+    background-size: 22px 22px;
+    min-height: 100vh;
+  }
+
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .serif { font-family: var(--font-serif); }
+
+  /* Header / Nav */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(247,245,240,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1400px; margin: 0 auto; padding: 0 22px;
+    height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--ink); color: #F7F5F0;
+    display: grid; place-items: center; font-family: var(--font-serif); font-weight: 700; font-size: 16px;
+    letter-spacing: 0.5px; flex-shrink: 0;
+  }
+  .brand-title { font-family: var(--font-serif); font-weight: 700; font-size: 16px; color: var(--ink); white-space: nowrap; }
+  .brand-sub { font-size: 11px; color: var(--ink-3); font-family: var(--font-mono); white-space: nowrap; }
+  .nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    border: 1px solid transparent; background: transparent; color: var(--ink-2);
+    padding: 7px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all 0.16s ease;
+  }
+  .nav-btn:hover { background: rgba(28,25,23,0.05); color: var(--ink); }
+  .nav-btn.active { background: var(--ink); color: #F7F5F0; }
+
+  /* Layout */
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 20px 22px 48px; }
+  .tab-pane { display: none; animation: fadeIn 0.22s ease; }
+  .tab-pane.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Meta Bar */
+  .page-head {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .page-head h1 { font-family: var(--font-serif); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+  .page-head p { color: var(--ink-3); font-size: 12.5px; margin-top: 3px; }
+  .head-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--line); color: var(--ink-2);
+  }
+  .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+
+  /* KPI Strip */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .kpi::after {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--kpi-c, var(--ink));
+    opacity: 0.85;
+  }
+  .kpi-label { font-size: 11.5px; color: var(--ink-3); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .kpi-val { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--ink); margin-top: 6px; line-height: 1.1; }
+  .kpi-sub { font-size: 11px; color: var(--ink-3); margin-top: 5px; display: flex; align-items: center; gap: 6px; }
+
+  /* Cards / Panels */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .grid-12 { display: grid; grid-template-columns: 7fr 5fr; gap: 14px; margin-bottom: 14px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .grid-2 .panel, .grid-12 .panel { margin-bottom: 0; }
+  .panel-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px dashed var(--line);
+  }
+  .panel-title { font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--ink); }
+  .panel-desc { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .panel-tag {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; padding: 2px 7px;
+    border-radius: 5px; background: var(--bg-sub); color: var(--ink-2); white-space: nowrap;
+  }
+
+  /* Badges */
+  .f-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #fff;
+    letter-spacing: 0.5px;
+  }
+  .tier-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  }
+  .tier-S\+ { background: #1C1917; color: #FDE68A; }
+  .tier-S { background: #2E5FA8; color: #fff; }
+  .tier-A { background: #1F7A65; color: #fff; }
+  .tier-B { background: #B45309; color: #fff; }
+  .tier-C { background: #78716C; color: #fff; }
+
+  .risk-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .risk-低风险 { background: #ECFDF5; color: #166534; border: 1px solid #BBF7D0; }
+  .risk-中风险 { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+  .risk-高风险 { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+
+  /* Controls */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink-2);
+    padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--ink-3); color: var(--ink); }
+  .chip.active { background: var(--ink); color: #F7F5F0; border-color: var(--ink); }
+  .select, .input {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    padding: 6px 10px; border-radius: 6px; font-size: 12px; font-family: var(--font-sans); outline: none;
+  }
+  .select:focus, .input:focus { border-color: var(--ink); }
+  .btn {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: var(--bg-sub); }
+  .btn-primary { background: var(--ink); color: #F7F5F0; border-color: var(--ink); }
+  .btn-primary:hover { background: #332E2B; }
+
+  /* Card Gallery + Inspector */
+  .gallery-layout { display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px; align-items: start; }
+  .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+  .g-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    overflow: hidden; cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    box-shadow: var(--shadow);
+  }
+  .g-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(28,25,23,0.08); border-color: var(--line-strong); }
+  .g-card.selected { border: 2px solid var(--ink); box-shadow: 0 10px 24px rgba(28,25,23,0.12); }
+  .g-art { position: relative; aspect-ratio: 380 / 547; background: #EFECE4; overflow: hidden; }
+  .g-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+  .g-card:hover .g-art img { transform: scale(1.03); }
+  .g-score-float {
+    position: absolute; top: 8px; right: 8px; background: rgba(28,25,23,0.88); color: #fff;
+    padding: 3px 8px; border-radius: 6px; font-family: var(--font-mono); font-weight: 700; font-size: 12px;
+    backdrop-filter: blur(4px);
+  }
+  .g-rank-float {
+    position: absolute; top: 8px; left: 8px; background: rgba(247,245,240,0.92); color: var(--ink);
+    padding: 2px 7px; border-radius: 5px; font-family: var(--font-mono); font-weight: 700; font-size: 11px;
+    border: 1px solid rgba(28,25,23,0.12);
+  }
+  .g-meta { padding: 9px 10px 10px; }
+  .g-row1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .g-name { font-family: var(--font-serif); font-size: 15px; font-weight: 700; }
+  .g-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; display: flex; justify-content: space-between; align-items: center; }
+  .mini-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 7px; }
+  .mini-bar-bg { height: 4px; background: var(--bg-sub); border-radius: 2px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 2px; }
+
+  /* Inspector Sticky Panel */
+  .inspector {
+    position: sticky; top: 76px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px; box-shadow: var(--shadow); max-height: calc(100vh - 96px); overflow-y: auto;
+  }
+  .ins-top { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: start; margin-bottom: 14px; }
+  .ins-art {
+    border-radius: 8px; overflow: hidden; border: 1px solid var(--line); cursor: zoom-in;
+    aspect-ratio: 380 / 547; background: var(--bg-sub);
+  }
+  .ins-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ins-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ins-name { font-family: var(--font-serif); font-size: 24px; font-weight: 700; line-height: 1.1; }
+  .ins-score-big {
+    display: flex; align-items: baseline; gap: 8px; margin: 10px 0 6px;
+    padding: 8px 10px; background: var(--bg); border-radius: 8px; border: 1px solid var(--line);
+  }
+  .ins-score-big .num { font-family: var(--font-mono); font-size: 30px; font-weight: 700; line-height: 1; }
+  .skill-box {
+    background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--sk-c, var(--ink));
+    border-radius: 6px; padding: 9px 11px; margin-bottom: 8px;
+  }
+  .skill-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+  .skill-name { font-family: var(--font-serif); font-weight: 700; font-size: 13.5px; }
+  .skill-type { font-size: 10.5px; font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); padding: 0 5px; border-radius: 3px; color: var(--ink-3); }
+  .skill-text { font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+  .audit-item {
+    border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 7px;
+    background: var(--surface-soft);
+  }
+  .audit-sev { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+  .sev-严重歧义 { background: #FEE2E2; color: #991B1B; }
+  .sev-高风险平衡 { background: #FFEDD5; color: #9A3412; }
+  .sev-术语规范 { background: #DBEAFE; color: #1E40AF; }
+  .sev-线下优化 { background: #DCFCE7; color: #166534; }
+  .patch-box {
+    background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 7px;
+    padding: 9px 11px; font-size: 12px; color: #78350F; margin-top: 8px;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+  thead th {
+    background: var(--bg-sub); color: var(--ink-2); font-weight: 700; text-align: left;
+    padding: 9px 10px; border-bottom: 1px solid var(--line-strong); white-space: nowrap;
+    cursor: pointer; user-select: none; position: sticky; top: 0;
+  }
+  thead th:hover { background: #E7E3D8; }
+  tbody td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:hover { background: #FAF8F3; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* PK Tab */
+  .pk-bar {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .pk-vs {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #FDE68A;
+    display: grid; place-items: center; font-family: var(--font-serif); font-weight: 700; font-size: 15px;
+  }
+  .pk-side { display: flex; align-items: center; gap: 12px; }
+  .pk-side.right { flex-direction: row-reverse; text-align: right; }
+  .pk-thumb { width: 52px; height: 74px; border-radius: 6px; object-fit: cover; border: 1px solid var(--line); flex-shrink: 0; }
+
+  /* Weight sliders */
+  .weight-row { margin-bottom: 14px; }
+  .weight-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
+  input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
+
+  /* Wording Diff */
+  .diff-box { background: #FCFBFA; border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; margin-bottom: 7px; }
+  .diff-box del { background: #FEE2E2; color: #991B1B; text-decoration: line-through; padding: 0 3px; border-radius: 3px; }
+  .diff-box ins { background: #DCFCE7; color: #166534; text-decoration: none; font-weight: 600; padding: 0 3px; border-radius: 3px; }
+  .syn-cell { cursor: pointer; transition: opacity 0.14s; }
+  .syn-cell:hover { opacity: 0.82; stroke: #1C1917; stroke-width: 1.5; }
+  .whatif-btn {
+    border: 1px dashed var(--line-strong); background: var(--bg); color: var(--ink-2);
+    padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .whatif-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: #78350F; }
+  /* Sync Button & Modal */
+  .sync-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid #1F7A65; background: #ECF7F4; color: #14532D;
+    padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: all 0.16s ease; flex-shrink: 0;
+  }
+  .sync-btn:hover { background: #1F7A65; color: #FFFFFF; }
+  .sync-modal {
+    position: fixed; inset: 0; z-index: 95; background: rgba(20,18,16,0.52);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .sync-modal.open { display: flex; }
+  .sync-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+    padding: 20px 22px; box-shadow: 0 20px 55px rgba(0,0,0,0.22);
+  }
+  .sync-opt {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .sync-opt-title { font-family: var(--font-serif); font-weight: 700; font-size: 13.5px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
+  .sync-opt-desc { font-size: 11.5px; color: var(--ink-3); margin-bottom: 8px; line-height: 1.5; }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: rgba(28,25,23,0.95); color: #F7F5F0; padding: 9px 16px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 120;
+    transition: all 0.22s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* SVG Tooltip */
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 90;
+    background: rgba(28,25,23,0.95); color: #F7F5F0; padding: 8px 11px; border-radius: 7px;
+    font-size: 11.5px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    max-width: 260px; display: none;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100; background: rgba(20,18,16,0.84);
+    backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-height: 90vh; max-width: 92vw; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+  .lightbox-close {
+    position: fixed; top: 18px; right: 22px; background: rgba(255,255,255,0.16); color: #fff;
+    border: 1px solid rgba(255,255,255,0.28); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600;
+  }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--ink-3); margin-top: 6px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-12, .gallery-layout { grid-template-columns: 1fr; }
+    .inspector { position: static; max-height: none; }
+  }
+  @media (max-width: 780px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pk-bar { grid-template-columns: 1fr; text-align: center; }
+    .pk-side, .pk-side.right { justify-content: center; flex-direction: row; text-align: left; }
+    .pk-vs { margin: 0 auto; }
+    .brand-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">殺</div>
+      <div>
+        <div class="brand-title">SgsEval Pro · DIY 武将量化评测平台</div>
+        <div class="brand-sub">标的：后一将成名基准 · 15张实卡 · CVE等效模型</div>
+      </div>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn active" data-tab="overview">数据总览</button>
+      <button class="nav-btn" data-tab="gallery">牌面评测</button>
+      <button class="nav-btn" data-tab="pk">双卡对决</button>
+      <button class="nav-btn" data-tab="audit">审计台账</button>
+      <button class="nav-btn" data-tab="cvelab">CVE 算盘</button>
+      <button class="nav-btn" data-tab="synergy">联动矩阵</button>
+      <button class="nav-btn" data-tab="weights">权重实验室</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: OVERVIEW -->
+  <section class="tab-pane active" id="tab-overview">
+    <div class="page-head">
+      <div>
+        <h1>全池量化评价仪表盘</h1>
+        <p>基于《当前牌面》15张现役重制版卡牌原文与实体线下游玩视角构建，覆盖数值平衡、机制契合、线下可玩与交互乐趣4大支柱。</p>
+      </div>
+      <div class="head-badges">
+        <span class="pill"><span class="pill-dot"></span>样本库：当前牌面（唯一真相源）</span>
+        <span class="pill mono">标的基准：后一将成名（界马超 / 界孙权 / 界徐盛）</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">外部标的锚点对照 · CVE 单轮期望与爆发上限（后一将成名时代）</div>
+          <div class="panel-desc">圆点=常规稳态期望 CVE，空心菱形=限定/高顺风爆发上限；虚线锚定官方标尺卡（界马超 1.8 / 界孙权 2.8 / 界徐盛 3.8 / 超模红线 4.5）</div>
+        </div>
+        <span class="panel-tag">BENCHMARK · CVE DUMBBELL</span>
+      </div>
+      <div id="chartBenchmark"></div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-sw" style="background:#1F7A65;border-radius:50%"></span>常规期望 CVE</span>
+        <span class="legend-item"><span class="legend-sw" style="background:#fff;border:2px solid #C2412D;transform:rotate(45deg)"></span>爆发上限 CVE</span>
+        <span class="legend-item" style="margin-left:auto;font-family:var(--font-mono)">换算口径: 1牌=1.0 | 1血=2.0 | 1护盾≈1.4 | 1额外杀≈0.8 | 1翻面≈2.2</span>
+      </div>
+    </div>
+
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">综合评分天梯（支柱贡献堆叠）</div>
+            <div class="panel-desc">点击任意武将柱状条可直接跳转至该卡的深度评测报告</div>
+          </div>
+          <span class="panel-tag">CHART 01 · STACKED BAR</span>
+        </div>
+        <div id="chartLadder"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-sw" style="background:#C2412D"></span>数值平衡 (30%)</span>
+          <span class="legend-item"><span class="legend-sw" style="background:#2E5FA8"></span>机制契合 (25%)</span>
+          <span class="legend-item"><span class="legend-sw" style="background:#1F7A65"></span>线下可玩 (25%)</span>
+          <span class="legend-item"><span class="legend-sw" style="background:#B45309"></span>交互乐趣 (20%)</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">强度 × 线下可玩 四象限散点图</div>
+            <div class="panel-desc">气泡大小代表规则创新度，虚线为全池均值分割线</div>
+          </div>
+          <span class="panel-tag">CHART 02 · QUADRANT</span>
+        </div>
+        <div id="chartQuadrant"></div>
+        <div class="legend" id="factionLegend"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">各势力四大支柱均值雷达图</div>
+            <div class="panel-desc">横向对比 战 / 刺 / 法 / 射 / 辅 的设计重心分布</div>
+          </div>
+          <span class="panel-tag">CHART 03 · FACTION RADAR</span>
+        </div>
+        <div id="chartFactionRadar"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">四大支柱分位数箱线分布图</div>
+            <div class="panel-desc">展示全池 Min / Q1 / Median / Q3 / Max 与离群特征</div>
+          </div>
+          <span class="panel-tag">CHART 04 · BOXPLOT</span>
+        </div>
+        <div id="chartBoxplot"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">15武将 × 12维度 全池评分热力矩阵</div>
+          <div class="panel-desc">悬停查看精确分数、该维度全池排名与评语；一眼定位每张卡的长板与短板</div>
+        </div>
+        <span class="panel-tag">CHART 05 · HEATMAP MATRIX</span>
+      </div>
+      <div style="overflow-x:auto" id="chartHeatmap"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">牌面字数 vs 结算易读性相关性</div>
+            <div class="panel-desc">含线性回归拟合线与 Pearson 相关系数 r</div>
+          </div>
+          <span class="panel-tag">CHART 06 · REGRESSION</span>
+        </div>
+        <div id="chartWordScatter"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">综合评分分布与风险结构</div>
+            <div class="panel-desc">按评级梯队（S+/S/A/B/C）与平衡风险等级汇总</div>
+          </div>
+          <span class="panel-tag">CHART 07 · DISTRIBUTION</span>
+        </div>
+        <div id="chartDistribution"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: GALLERY & SCOUTING REPORT -->
+  <section class="tab-pane" id="tab-gallery">
+    <div class="page-head">
+      <div>
+        <h1>牌面画廊与单卡深度评测</h1>
+        <p>实时加载本地牌面高清图，点击卡片在右侧展开12维雷达图、T1–T6轮次节奏曲线、规则歧义审计及平衡改动建议。</p>
+      </div>
+      <div class="head-badges">
+        <span class="pill" id="galleryCountPill">显示 15 / 15 名武将</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group" id="factionFilters">
+        <button class="chip active" data-f="ALL">全部势力</button>
+        <button class="chip" data-f="战">战</button>
+        <button class="chip" data-f="刺">刺</button>
+        <button class="chip" data-f="法">法</button>
+        <button class="chip" data-f="射">射</button>
+        <button class="chip" data-f="辅">辅</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select class="select" id="riskFilter">
+          <option value="ALL">全部风险等级</option>
+          <option value="低风险">低风险（健康）</option>
+          <option value="中风险">中风险（待优化）</option>
+          <option value="高风险">高风险（预警）</option>
+        </select>
+        <select class="select" id="sortGallery">
+          <option value="total">按综合评分排序</option>
+          <option value="power">按强度均值排序</option>
+          <option value="playability">按线下可玩排序</option>
+          <option value="novelty">按规则创新排序</option>
+          <option value="wordCount">按牌面字数排序</option>
+          <option value="id">按武将编号排序</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="gallery-layout">
+      <div class="card-grid" id="cardGrid"></div>
+      <aside class="inspector" id="inspectorPanel"></aside>
+    </div>
+  </section>
+
+  <!-- TAB 3: HEAD TO HEAD PK -->
+  <section class="tab-pane" id="tab-pk">
+    <div class="page-head">
+      <div>
+        <h1>双卡对决量化 PK 台</h1>
+        <p>镜像蝶形图、双雷达重叠轮廓与 T1–T6 轮次对位曲线，直观拆解任意两名武将的设计优劣势。</p>
+      </div>
+    </div>
+
+    <div class="pk-bar" id="pkBar"></div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">12维度镜像蝶形差值图</div>
+            <div class="panel-desc">左侧为武将A，右侧为武将B，中间数值为 (A − B) 分差</div>
+          </div>
+          <span class="panel-tag">CHART 08 · BUTTERFLY PK</span>
+        </div>
+        <div id="chartButterfly"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">重叠 12 轴雷达轮廓对比</div>
+            <div class="panel-desc">虚线为全池均值基准</div>
+          </div>
+          <span class="panel-tag">CHART 09 · DUAL RADAR</span>
+        </div>
+        <div id="chartDualRadar"></div>
+      </div>
+    </div>
+
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">T1–T6 轮次强度曲线对位</div>
+            <div class="panel-desc">评估前中后期爆发窗与疲软期的交叉点</div>
+          </div>
+          <span class="panel-tag">CHART 10 · TEMPO CURVE</span>
+        </div>
+        <div id="chartPkTempo"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">量化对位结论与战术摘要</div>
+            <div class="panel-desc">自动计算的胜出维度数与设计差异点</div>
+          </div>
+          <span class="panel-tag">MATCHUP BRIEF</span>
+        </div>
+        <div id="pkSummary"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: AUDIT TABLE -->
+  <section class="tab-pane" id="tab-audit">
+    <div class="page-head">
+      <div>
+        <h1>规则体检与全量审计台账</h1>
+        <p>完整收录 15 张卡牌的核心指标、官方术语歧义排查与平衡性调整优先级，支持检索与 CSV/JSON 一键导出。</p>
+      </div>
+      <div class="head-badges">
+        <button class="btn" id="btnExportCsv">导出 CSV</button>
+        <button class="btn btn-primary" id="btnExportJson">导出 JSON</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input class="input" id="auditSearch" placeholder="搜索武将、技能、机制标签..." style="width:240px" />
+        <select class="select" id="auditSevFilter">
+          <option value="ALL">全部问题级别</option>
+          <option value="严重歧义">严重歧义</option>
+          <option value="高风险平衡">高风险平衡</option>
+          <option value="术语规范">术语规范</option>
+          <option value="线下优化">线下优化</option>
+        </select>
+      </div>
+      <span class="pill mono" id="auditStatsPill">共 25 条审计条目</span>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">全池量化指标明细表</div>
+          <div class="panel-desc">点击表头可升降序排列</div>
+        </div>
+        <span class="panel-tag">DATA TABLE</span>
+      </div>
+      <div class="table-wrap">
+        <table id="auditTable">
+          <thead>
+            <tr>
+              <th data-col="baseRank">#</th>
+              <th data-col="id">编号</th>
+              <th data-col="name">武将</th>
+              <th data-col="faction">势力</th>
+              <th data-col="hp">体力</th>
+              <th data-col="wordCount">字数</th>
+              <th data-col="cve">CVE(常)</th>
+              <th data-col="cveBurst">CVE(爆)</th>
+              <th data-col="envTier">环境定位</th>
+              <th data-col="estSeconds">耗时(s)</th>
+              <th data-col="balance">数值平衡</th>
+              <th data-col="mechanics">机制契合</th>
+              <th data-col="playability">线下可玩</th>
+              <th data-col="interactivity">交互乐趣</th>
+              <th data-col="total">综合分</th>
+              <th data-col="tier">评级</th>
+              <th data-col="risk">风险</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">全池规则歧义与平衡修订清单</div>
+          <div class="panel-desc">逐条对照牌面原文提取的实测风险与具体补丁方案</div>
+        </div>
+        <span class="panel-tag">RULE AUDIT LOG</span>
+      </div>
+      <div id="auditIssuesList"></div>
+    </div>
+  </section>
+
+  <!-- TAB: CVE LAB -->
+  <section class="tab-pane" id="tab-cvelab">
+    <div class="page-head">
+      <div>
+        <h1>交互式 CVE 拆解算盘（印卡前试数）</h1>
+        <p>将每张卡的常规期望拆解为 6 个可调子项，拖动滑块或点击一键改卡预设，实时对比后一将成名四条官方标尺线。</p>
+      </div>
+      <div class="head-badges">
+        <button class="btn" id="btnCveResetOne">重置当前卡</button>
+        <button class="btn btn-primary" id="btnCveResetAll">全部恢复基准</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-weight:700;font-size:12.5px">选择试算武将：</span>
+        <select class="select" id="cveSelect" style="font-weight:700;min-width:160px"></select>
+        <span id="cvePresetRow" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+      </div>
+      <span class="pill mono" id="cveStatusPill">基准 CVE 2.9</span>
+    </div>
+
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">CVE 收益组成瀑布图（实时联动）</div>
+            <div class="panel-desc">直观拆解正向收益贡献、负向发动代价与最终净值落点</div>
+          </div>
+          <span class="panel-tag">WATERFALL · LIVE CVE</span>
+        </div>
+        <div id="chartCveWaterfall"></div>
+        <div id="cveAnchorStrip" style="margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">6 维子项算盘滑块</div>
+            <div class="panel-desc">净值 = 过牌 + 额外杀 + 生存 + 控场 + 直伤 − 代价</div>
+          </div>
+          <span class="panel-tag">CONTROLS</span>
+        </div>
+        <div id="cveSliders"></div>
+        <div style="margin-top:12px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:7px;font-size:11.5px;color:var(--ink-2)" id="cveFormulaBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: SYNERGY & CONFLICT MATRIX -->
+  <section class="tab-pane" id="tab-synergy">
+    <div class="page-head">
+      <div>
+        <h1>池内 15×15 两两联动与规则冲突矩阵</h1>
+        <p>扫描现役 15 张卡在同一牌池内的配合爆炸组合、克制关系与线下容易打架的结算顺序冲突节点。</p>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))" id="synKpiGrid"></div>
+
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">15×15 交互热力矩阵（点击任意格查看详析）</div>
+            <div class="panel-desc">绿=强协同 · 蓝=良性互动 · 灰=常规 · 橙=克制 · 红!=规则冲突/结算注意</div>
+          </div>
+          <span class="panel-tag">15×15 MATRIX</span>
+        </div>
+        <div style="overflow-x:auto" id="chartSynMatrix"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">组合规则详析</div>
+            <div class="panel-desc">重点标注线下结算顺序与改卡避坑建议</div>
+          </div>
+          <span class="panel-tag">INTERACTION NOTE</span>
+        </div>
+        <div id="synDetailBox"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">全池高优先级冲突与强协同清单</div>
+          <div class="panel-desc">点击任意条目可在右上角展开具体解析</div>
+        </div>
+        <span class="panel-tag">HIGHLIGHT PAIRS</span>
+      </div>
+      <div id="synHighlights" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: WEIGHTS LAB -->
+  <section class="tab-pane" id="tab-weights">
+    <div class="page-head">
+      <div>
+        <h1>动态权重模拟器</h1>
+        <p>拖动四大支柱权重滑块或切换场景预设，实时重算 15 名武将的综合得分与排名位移（对比默认基准）。</p>
+      </div>
+    </div>
+
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">实时重排天梯与位次位移</div>
+            <div class="panel-desc">绿色 ▲ 代表排名上升，红色 ▼ 代表排名下降</div>
+          </div>
+          <span class="panel-tag">CHART 11 · LIVE RANKING</span>
+        </div>
+        <div id="chartLiveRank"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">评价模型权重控制</div>
+            <div class="panel-desc">滑块自动归一化至 100%</div>
+          </div>
+          <span class="panel-tag">SIMULATOR</span>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:16px">
+          <button class="chip active" data-preset="default">均衡综合</button>
+          <button class="chip" data-preset="tabletop">线下聚会优先</button>
+          <button class="chip" data-preset="competitive">强度竞技导向</button>
+          <button class="chip" data-preset="creative">机制创意导向</button>
+        </div>
+
+        <div id="weightSliders"></div>
+
+        <div style="margin-top:16px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--ink-2)">
+          <div style="font-weight:700;margin-bottom:6px">模型说明与归一化权重</div>
+          <div id="weightSummary" class="mono"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="tooltip" id="tooltip"></div>
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">关闭 (Esc)</button>
+  <img id="lightboxImg" alt="高清牌面预览" src="" />
+</div>
+
+<script>
+const GENERALS = [{"id": "wzry-020", "cveParts": {"draw": 0.0, "slash": 1.1, "survive": 0.0, "ctrl": 1.2, "dmg": 1.2, "cost": 0.6}, "whatIfs": [{"label": "开局蓄力 1→0 (-0.3)", "delta": {"cost": 0.3}}, {"label": "红牌转化不限手牌 (+0.5)", "delta": {"ctrl": 0.5}}], "diffs": [{"skill": "一骑", "html": "蓄力技（1/3），当你使用或打出的牌点数大于本回合你使用或打出的上一张牌时，你获得1点蓄力点。<ins>（每回合结束时重置上一张牌点数记录。）</ins>出牌阶段限一次，你可以消耗3点蓄力点，视为对一名其他角色使用一张【杀】（无距离和次数限制），此【杀】造成的伤害+1。", "clean": "蓄力技（1/3），当你使用或打出的牌点数大于本回合你使用或打出的上一张牌时，你获得1点蓄力点。（每回合结束时重置上一张牌点数记录。）出牌阶段限一次，你可以消耗3点蓄力点，视为对一名其他角色使用一张【杀】（无距离和次数限制），此【杀】造成的伤害+1。"}, {"skill": "当千", "html": "每轮限一次，你可以将一张红色手牌当【无懈可击】使用。<span style='color:#15803D;font-weight:600'>（原文规范，无需改动）</span>", "clean": "每轮限一次，你可以将一张红色手牌当【无懈可击】使用。"}], "cve": 2.9, "cveBurst": 4.4, "envTier": "现代精品区", "cveNote": "蓄力满点单刀+1伤(≈2.6)+每轮红牌无懈(≈0.8)，扣除点数递增门槛折算常驻约2.9 CVE。", "name": "关羽", "title": "一骑当千", "faction": "战", "hp": 4, "quote": "力量，那是责任的另一个名字。", "file": "wzry-020_关羽.png", "thumb": "wzry-020_关羽.jpg", "tags": ["蓄力技", "转化无懈", "增伤杀"], "skills": [{"name": "一骑", "type": "蓄力技", "text": "蓄力技（1/3），当你使用或打出的牌点数大于本回合你使用或打出的上一张牌时，你获得1点蓄力点。出牌阶段限一次，你可以消耗3点蓄力点，视为对一名其他角色使用一张【杀】（无距离和次数限制），此【杀】造成的伤害+1。"}, {"name": "当千", "type": "主动技", "text": "每轮限一次，你可以将一张红色手牌当【无懈可击】使用。"}], "scores": {"avgPower": 8.2, "variance": 7.6, "tempo": 8.5, "lore": 9.2, "novelty": 8.1, "synergy": 8.4, "ease": 8.6, "token": 8.8, "wording": 8.4, "counterplay": 8.2, "team": 7.8, "fun": 8.9}, "tempoCurve": [6.5, 7.8, 8.6, 8.8, 8.5, 8.2], "status": "黄金标杆", "risk": "低风险", "estSeconds": 18, "audit": [{"sev": "术语规范", "title": "蓄力技跨回合记录提示", "desc": "牌面写明“大于本回合你使用或打出的上一张牌”，线下需留意上一张牌的点数记忆；建议明确“重置”仅在回合结束时生效，并保持与官方蓄力技标记规则一致。"}, {"sev": "线下优化", "title": "红牌转化【无懈可击】节奏健康", "desc": "每轮限一次且仅限手牌，兼顾了防御端博弈与原英雄“霸体/解控”风味，不会出现手牌全红无限康的死局。"}], "patch": "无需大改，仅建议在规则卡补充“蓄力技上限3点、初始1点”说明，若线下对局偏慢可测试开局蓄力点调为0/3。", "pillars": {"balance": 81.0, "mechanics": 85.7, "playability": 86.0, "interactivity": 83.0}, "total": 83.8, "wordCount": 131, "tier": "S", "baseRank": 5}, {"id": "wzry-014", "cveParts": {"draw": 0.0, "slash": 1.4, "survive": 1.6, "ctrl": 0.0, "dmg": 0.6, "cost": 0.8}, "whatIfs": [{"label": "护盾上限取消 (-0.0/+0.6)", "delta": {"survive": 0.6}}, {"label": "【月芒】需弃1牌 (-0.5)", "delta": {"cost": 0.5}}], "diffs": [{"skill": "月盈", "html": "游戏开始时，你获得1点护盾值。弃牌阶段结束时，你可以获得X点护盾值（X为你于此阶段弃置的牌数），护盾值至多补至存活角色数的一半（向上取整）<ins>（已有超额护盾不移除）</ins>。", "clean": "游戏开始时，你获得1点护盾值。弃牌阶段结束时，你可以获得X点护盾值（X为你于此阶段弃置的牌数），护盾值至多补至存活角色数的一半（向上取整，已有超额护盾不移除）。"}, {"skill": "月芒", "html": "出牌阶段限一次，你可以失去X点护盾值，视为对你攻击范围内的<del>X名</del><ins>至多X名</ins>其他角色使用一张【杀】（无次数限制）。", "clean": "出牌阶段限一次，你可以失去X点护盾值，视为对你攻击范围内的至多X名其他角色使用一张【杀】（无次数限制）。"}], "cve": 2.8, "cveBurst": 4.6, "envTier": "现代精品区", "cveNote": "弃牌转化护盾(≈1.4/点)+多目标无次数杀，常规稳态约2.8 CVE，满盾扫射峰值达4.6。", "name": "嫦娥", "title": "寒月公主", "faction": "法", "hp": 4, "quote": "银色的神，他心中并不冷。", "file": "wzry-014_嫦娥.png", "thumb": "wzry-014_嫦娥.jpg", "tags": ["护盾", "多目标杀", "弃牌收益"], "skills": [{"name": "月盈", "type": "被动/触发", "text": "游戏开始时，你获得1点护盾值。弃牌阶段结束时，你可以获得X点护盾值（X为你于此阶段弃置的牌数），护盾值至多补至存活角色数的一半（向上取整）。"}, {"name": "月芒", "type": "主动技", "text": "出牌阶段限一次，你可以失去X点护盾值，视为对你攻击范围内的X名其他角色使用一张【杀】（无次数限制）。"}], "scores": {"avgPower": 8.0, "variance": 7.5, "tempo": 8.0, "lore": 9.0, "novelty": 8.5, "synergy": 9.1, "ease": 8.2, "token": 8.0, "wording": 8.1, "counterplay": 7.9, "team": 6.8, "fun": 8.3}, "tempoCurve": [6.8, 7.6, 8.2, 8.5, 8.4, 7.9], "status": "健康黄金区", "risk": "低风险", "estSeconds": 16, "audit": [{"sev": "术语规范", "title": "护盾上限“补至”表述", "desc": "“护盾值至多补至存活角色数的一半（向上取整）”符合直觉，但若当前护盾已超过上限（如残局减员），建议明确是否保留现有护盾。"}, {"sev": "术语规范", "title": "多目标【杀】措辞微调", "desc": "“视为对你攻击范围内的X名其他角色使用一张【杀】（无次数限制）”在三国杀中属于多目标单张【杀】，建议注明“至多X名”防止场上人数不足时无法发动。"}], "patch": "将【月芒】目标改为“至多X名其他角色”，并在【月盈】注明“此技能不会令你的护盾值高于上限，但已有超额护盾不移除”。", "pillars": {"balance": 78.3, "mechanics": 88.7, "playability": 81.0, "interactivity": 76.7}, "total": 81.2, "wordCount": 120, "tier": "A", "baseRank": 9}, {"id": "wzry-017", "cveParts": {"draw": 0.9, "slash": 0.7, "survive": 1.1, "ctrl": 0.4, "dmg": 0.0, "cost": 0.7}, "whatIfs": [{"label": "移去镜像改为不弃置 (-0.0/+0.8)", "delta": {"survive": 0.8}}, {"label": "交换相等额外摸1牌 (+0.8)", "delta": {"draw": 0.8}}], "diffs": [{"skill": "铸镜", "html": "游戏开始时，你将牌堆顶的三张牌扣置于武将牌上，称为“镜像”。你可以随时观看“镜像”。出牌阶段限一次，你可以交换所有手牌与所有“镜像”。若交换前两者数量相等<ins>且大于0</ins>，本阶段你可以多使用一张【杀】。", "clean": "游戏开始时，你将牌堆顶的三张牌扣置于武将牌上，称为“镜像”。你可以随时观看“镜像”。出牌阶段限一次，你可以交换所有手牌与所有“镜像”。若交换前两者数量相等且大于0，本阶段你可以多使用一张【杀】。"}, {"skill": "见影", "html": "每轮限一次，当你成为其他角色使用牌的唯一目标后，你可以移去一张“镜像”<ins>（置入弃牌堆）</ins>，令此牌对你无效。", "clean": "每轮限一次，当你成为其他角色使用牌的唯一目标后，你可以移去一张“镜像”（置入弃牌堆），令此牌对你无效。"}], "cve": 2.4, "cveBurst": 3.8, "envTier": "界限突破区", "cveNote": "新增【见影】每轮1次免除唯一目标牌(≈1.1 CVE)，代价为永久消耗1张镜像(≈-0.7)；整体跃升至界限突破区间(2.4 CVE)，攻防资源博弈极佳。", "name": "界·镜", "title": "破镜之刃", "faction": "刺", "hp": 3, "quote": "躯体可被复制，但心不尽相同。", "file": "wzry-017_界·镜.png", "thumb": "wzry-017_界·镜.jpg", "tags": ["牌库外区域", "手牌交换", "额外杀次", "唯一目标无效"], "skills": [{"name": "铸镜", "type": "主动技", "text": "游戏开始时，你将牌堆顶的三张牌扣置于武将牌上，称为“镜像”。你可以随时观看“镜像”。出牌阶段限一次，你可以交换所有手牌与所有“镜像”。若交换前两者数量相等，本阶段你可以多使用一张【杀】。"}, {"name": "见影", "type": "触发技", "text": "每轮限一次，当你成为其他角色使用牌的唯一目标后，你可以移去一张“镜像”，令此牌对你无效。"}], "scores": {"avgPower": 7.6, "variance": 7.9, "tempo": 7.8, "lore": 9.3, "novelty": 9.0, "synergy": 9.3, "ease": 8.7, "token": 8.6, "wording": 9.0, "counterplay": 8.4, "team": 6.6, "fun": 8.8}, "tempoCurve": [8.1, 8.2, 8.0, 7.6, 7.0, 6.5], "status": "黄金标杆", "risk": "低风险", "estSeconds": 13, "audit": [{"sev": "术语规范", "title": "【见影】移去牌去向说明", "desc": "建议顺手注明“移去一张‘镜像’（置入弃牌堆）”，保持与官方区外牌规范一致；注意“唯一目标”正确涵盖了【决斗】【拆】【顺】【杀】【乐】等单体牌。"}, {"sev": "线下优化", "title": "双技能资源闭环极佳", "desc": "新版将“3血缺防”彻底补齐：【见影】消耗镜像会减少可交换牌数，迫使玩家在“保命”与“留镜像拼数量相等多刀”之间做高光抉择！"}], "patch": "本次重制非常成功！从上一版偏弱的 1.6 CVE 直接跃升为标准界限突破标杆（2.4 CVE），仅需在【铸镜】补“且大于0”与【见影】补“置入弃牌堆”即可定稿印卡。", "pillars": {"balance": 77.7, "mechanics": 92.0, "playability": 87.7, "interactivity": 79.3}, "total": 84.1, "wordCount": 137, "tier": "S", "baseRank": 3}, {"id": "wzry-033", "cveParts": {"draw": 0.0, "slash": 1.6, "survive": 0.0, "ctrl": 0.7, "dmg": 0.9, "cost": 0.6}, "whatIfs": [{"label": "断大不失技能 (+0.6)", "delta": {"cost": -0.6}}, {"label": "弦月兜底最远角色 (+0.3)", "delta": {"ctrl": 0.3}}], "diffs": [{"skill": "月光", "html": "转换技，出牌阶段限一次，弦月：你可以令一名你攻击范围外的其他角色<ins>（若没有，则改为距离你最远的其他角色）</ins>获得一枚“月”标记。赤月：你可以令与你相邻的角色各获得一枚“月”标记。", "clean": "转换技，出牌阶段限一次，弦月：你可以令一名你攻击范围外的其他角色（若没有，则改为距离你最远的其他角色）获得一枚“月”标记。赤月：你可以令与你相邻的角色各获得一枚“月”标记。"}, {"skill": "新月", "html": "出牌阶段，你可以移去一名其他角色的所有“月”标记，视为对其使用一张【杀】（无距离限制，不计入使用次数）。若此【杀】被【闪】抵消，你失去〖新月〗直到回合结束。<span style='color:#15803D;font-weight:600'>（原文规范）</span>", "clean": "出牌阶段，你可以移去一名其他角色的所有“月”标记，视为对其使用一张【杀】（无距离限制，不计入使用次数）。若此【杀】被【闪】抵消，你失去〖新月〗直到回合结束。"}], "cve": 2.6, "cveBurst": 4.2, "envTier": "界限突破区", "cveNote": "转换技挂标+无距不计次杀，稳定多1刀(≈2.2~2.8 CVE)，断大风险拉低方差但上限高。", "name": "露娜", "title": "月光之女", "faction": "刺", "hp": 4, "quote": "月光啊，闪爆他们！", "file": "wzry-033_露娜.png", "thumb": "wzry-033_露娜.jpg", "tags": ["转换技", "月标记", "连杀断大"], "skills": [{"name": "月光", "type": "转换技", "text": "转换技，出牌阶段限一次，弦月：你可以令一名你攻击范围外的其他角色获得一枚“月”标记。赤月：你可以令与你相邻的角色各获得一枚“月”标记。"}, {"name": "新月", "type": "主动技", "text": "出牌阶段，你可以移去一名其他角色的所有“月”标记，视为对其使用一张【杀】（无距离限制，不计入使用次数）。若此【杀】被【闪】抵消，你失去〖新月〗直到回合结束。"}], "scores": {"avgPower": 7.6, "variance": 7.1, "tempo": 7.9, "lore": 9.6, "novelty": 8.9, "synergy": 9.5, "ease": 8.4, "token": 8.2, "wording": 9.2, "counterplay": 8.9, "team": 6.6, "fun": 9.4}, "tempoCurve": [6.5, 7.6, 8.2, 8.0, 7.7, 7.4], "status": "黄金标杆", "risk": "低风险", "estSeconds": 15, "audit": [{"sev": "术语规范", "title": "转换技与标记表述专业度高", "desc": "“无距离限制，不计入使用次数”以及“被【闪】抵消后失去〖新月〗”完美还原了王者荣耀露娜“断大”机制，措辞高度规范。"}, {"sev": "线下优化", "title": "弦月空目标容错提示", "desc": "残局2~3人时可能不存在“攻击范围外的其他角色”，导致【弦月】难以触发转换。"}], "patch": "表现极为出色！仅需微调【弦月】兜底：若没有攻击范围外的角色，可改为“令一名距离最远的其他角色获得一枚‘月’标记”，防止残局卡转换。", "pillars": {"balance": 75.3, "mechanics": 93.3, "playability": 86.0, "interactivity": 83.0}, "total": 84.0, "wordCount": 145, "tier": "S", "baseRank": 4}, {"id": "wzry-039", "cveParts": {"draw": 0.8, "slash": 0.0, "survive": 1.2, "ctrl": 1.1, "dmg": 1.1, "cost": 1.0}, "whatIfs": [{"label": "【胡笳】限弃1张 (-0.7)", "delta": {"dmg": -0.4, "ctrl": -0.3}}, {"label": "【忘忧】仅选1人 (-0.6)", "delta": {"survive": -0.6}}], "diffs": [{"skill": "胡笳", "html": "出牌阶段限一次，你可以弃置X张手牌，令一名你攻击范围内的其他角色选择一项：①交给你一张装备牌；②失去1点体力；③弃置一张手牌并令其攻击范围内的一名其他角色（你除外）重复此流程（X为正整数，至多重复X次，<del>每名角色限一次</del><ins>本次结算中每名角色限一次；若无合法目标则结算结束</ins>）。", "clean": "出牌阶段限一次，你可以弃置X张手牌，令一名你攻击范围内的其他角色选择一项：①交给你一张装备牌；②失去1点体力；③弃置一张手牌并令其攻击范围内的一名其他角色（你除外）重复此流程（X为正整数，至多重复X次，本次结算中每名角色限一次；若无合法目标则结算结束）。"}, {"skill": "忘忧", "html": "限定技，准备阶段，你可以选择包括你在内的至多X名角色，令其各回复1点体力且可各将一张<del>牌</del><ins>手牌或装备区内的牌</ins>正面朝上置于其武将牌上，称为“忘忧”（X为你装备区内的牌数+1）。一名角色需要使用【桃】时，其可以移去一张“忘忧”<ins>（置入弃牌堆）</ins>，视为使用一张【桃】。", "clean": "限定技，准备阶段，你可以选择包括你在内的至多X名角色，令其各回复1点体力且可各将一张手牌或装备区内的牌正面朝上置于其武将牌上，称为“忘忧”（X为你装备区内的牌数+1）。一名角色需要使用【桃】时，其可以移去一张“忘忧”（置入弃牌堆），视为使用一张【桃】。"}], "cve": 3.2, "cveBurst": 5.1, "envTier": "现代精品区", "cveNote": "【胡笳】弃X换逼装备/掉血链式压制+【忘忧】团队回血备桃，限定回合爆发破5.0 CVE。", "name": "蔡文姬", "title": "福禄无忧", "faction": "辅", "hp": 3, "quote": "承众愿，祈九天！所念必至，所愿必成！", "file": "wzry-039_蔡文姬.png", "thumb": "wzry-039_蔡文姬.jpg", "tags": ["弹弹乐", "链式抉择", "限定技", "忘忧桃"], "skills": [{"name": "胡笳", "type": "主动技", "text": "出牌阶段限一次，你可以弃置X张手牌，令一名你攻击范围内的其他角色选择一项：①交给你一张装备牌；②失去1点体力；③弃置一张手牌并令其攻击范围内的一名其他角色（你除外）重复此流程（X为正整数，至多重复X次，每名角色限一次）。"}, {"name": "忘忧", "type": "限定技", "text": "限定技，准备阶段，你可以选择包括你在内的至多X名角色，令其各回复1点体力且可各将一张牌正面朝上置于其武将牌上，称为“忘忧”（X为你装备区内的牌数+1）。一名角色需要使用【桃】时，其可以移去一张“忘忧”，视为使用一张【桃】。"}], "scores": {"avgPower": 8.4, "variance": 6.9, "tempo": 8.2, "lore": 9.3, "novelty": 9.2, "synergy": 8.7, "ease": 6.0, "token": 7.0, "wording": 6.8, "counterplay": 8.3, "team": 9.4, "fun": 8.8}, "tempoCurve": [7.5, 8.6, 8.8, 8.5, 7.8, 7.2], "status": "高强复杂区", "risk": "中风险", "estSeconds": 34, "audit": [{"sev": "严重歧义", "title": "【胡笳】重复次数与“你除外”边界", "desc": "① 牌面未明确“每名角色限一次”是仅指单次发动内还是整局/整回合；② 当目标选择③但其攻击范围内没有合法角色时，是否视为无法选择③或流程直接结束？"}, {"sev": "严重歧义", "title": "【忘忧】牌来源未注明", "desc": "“各将一张牌正面朝上置于其武将牌上”未写明是“手牌”“装备区牌”还是“牌堆顶牌”，易引发线下争议（通常应写“一张手牌或装备区内的牌”）。"}, {"sev": "线下优化", "title": "弹跳结算链条耗时较长", "desc": "弃置X张后逐一询问装备/掉血/弃牌传递，线下平均单回合结算约34秒，需玩家自行计数剩余弹跳次数。"}], "patch": "① 【胡笳】补充“本次技能结算中每名角色限一次，若无合法下一目标则结束流程”；② 【忘忧】明确“将一张手牌或装备区内的牌正面朝上置于武将牌上”，并明确“忘忧”移去后进入弃牌堆。", "pillars": {"balance": 78.3, "mechanics": 90.7, "playability": 66.0, "interactivity": 88.3}, "total": 80.3, "wordCount": 221, "tier": "A", "baseRank": 11}, {"id": "wzry-043", "cveParts": {"draw": 0.7, "slash": 0.0, "survive": 1.6, "ctrl": 0.5, "dmg": 1.1, "cost": 1.1}, "whatIfs": [{"label": "【时波】改为每2轮/限2次 (-0.7)", "delta": {"survive": -0.7}}, {"label": "【爆弹】伤害 1→2 (+0.9)", "delta": {"dmg": 0.9}}], "diffs": [{"skill": "爆弹", "html": "出牌阶段限一次，你可以将一张手牌<del>正面向上</del><ins>正面朝上</ins>置于一名没有“弹”的其他角色的武将牌上，称为“弹”。当其使用或打出与“弹”花色相同的牌后，其受到你造成的1点伤害，然后<del>移去“弹”</del><ins>将“弹”置入弃牌堆</ins>。", "clean": "出牌阶段限一次，你可以将一张手牌正面朝上置于一名没有“弹”的其他角色的武将牌上，称为“弹”。当其使用或打出与“弹”花色相同的牌后，其受到你造成的1点伤害，然后将“弹”置入弃牌堆。"}, {"skill": "时波", "html": "每轮限一次，一名角色受到伤害后，你可以将一张手牌扣置于其武将牌上。当前回合结束时，<ins>若其存活，</ins>其获得此牌并回复1点体力。", "clean": "每轮限一次，一名角色受到伤害后，你可以将一张手牌扣置于其武将牌上。当前回合结束时，若其存活，其获得此牌并回复1点体力。"}], "cve": 2.8, "cveBurst": 4.2, "envTier": "现代精品区", "cveNote": "【爆弹】1牌换延迟1伤+花色心理封锁(≈0.8 CVE)；【时波】每轮稳定转1牌+延迟回1血(≈2.0 CVE)。合计正中界孙权黄金锚点(2.8 CVE)！", "name": "孙膑", "title": "归墟梦演", "faction": "辅", "hp": 3, "quote": "想回到过去，也想去未来瞅瞅。", "file": "wzry-043_孙膑.png", "thumb": "wzry-043_孙膑.jpg", "tags": ["延时爆弹", "花色封锁", "延时回血", "给牌保人"], "skills": [{"name": "爆弹", "type": "主动技", "text": "出牌阶段限一次，你可以将一张手牌正面向上置于一名没有“弹”的其他角色的武将牌上，称为“弹”。当其使用或打出与“弹”花色相同的牌后，其受到你造成的1点伤害，然后移去“弹”。"}, {"name": "时波", "type": "触发技", "text": "每轮限一次，一名角色受到伤害后，你可以将一张手牌扣置于其武将牌上。当前回合结束时，其获得此牌并回复1点体力。"}], "scores": {"avgPower": 7.9, "variance": 8.0, "tempo": 8.1, "lore": 9.4, "novelty": 8.9, "synergy": 8.6, "ease": 8.5, "token": 8.3, "wording": 8.2, "counterplay": 8.4, "team": 9.2, "fun": 8.5}, "tempoCurve": [7.8, 8.2, 8.3, 8.1, 7.9, 7.6], "status": "黄金标杆", "risk": "低风险", "estSeconds": 14, "audit": [{"sev": "术语规范", "title": "“正面向上”与“移去”规范化", "desc": "官方标准表述为“正面朝上”；且“弹”为实体手牌，触发后建议明确“将‘弹’置入弃牌堆”。"}, {"sev": "术语规范", "title": "【时波】回合结束存活判定", "desc": "若目标在受到伤害后、回合结束前阵亡，扣置牌去向需补全（通常为“若其存活，其获得此牌并回复1点体力；否则此牌置入弃牌堆”）。"}, {"sev": "线下优化", "title": "双延时机制极贴合原英雄", "desc": "1技能延迟炸、2技能延迟抬血，手牌消耗感明确，线下仅需放1张明牌和1张暗牌在目标武将旁，操作负担很低。"}], "patch": "极佳的现代精品级辅助设计！常规稳态正落 2.8 CVE 黄金锚点，仅需微调两处规范用语并留意 2v2 模式下每轮回血+给牌可能略强，可按需测试限制目标每轮最多被【时波】保一次。", "pillars": {"balance": 80.0, "mechanics": 89.7, "playability": 83.3, "interactivity": 87.0}, "total": 84.7, "wordCount": 139, "tier": "S", "baseRank": 1}, {"id": "wzry-044", "cveParts": {"draw": 0.9, "slash": 2.2, "survive": 0.0, "ctrl": 0.0, "dmg": 1.2, "cost": 0.6}, "whatIfs": [{"label": "额外杀封顶+2 (-0.9)", "delta": {"slash": -0.9}}, {"label": "狂热仅限前2张杀 (-0.5)", "delta": {"dmg": -0.5}}], "diffs": [{"skill": "左轮", "html": "你装备区内每有一张牌，你于出牌阶段便可多使用一张【杀】<ins>（至多+2）</ins>。每轮限一次，当你失去装备区内的一张牌后，你可以获得弃牌堆中一张与之<del>副类别</del><ins>子类别</ins>相同的牌<ins>（若有）</ins>。", "clean": "你装备区内每有一张牌，你于出牌阶段便可多使用一张【杀】（至多+2）。每轮限一次，当你失去装备区内的一张牌后，你可以获得弃牌堆中一张与之子类别相同的牌（若有）。"}, {"skill": "狂热", "html": "限定技，出牌阶段，你可以令你于此阶段使用的<del>【杀】</del><ins>前两张【杀】</ins>可额外指定至多两名目标，直到本阶段结束或有角色死亡<ins>（结算中之【杀】仍完成）</ins>。", "clean": "限定技，出牌阶段，你可以令你于此阶段使用的前两张【杀】可额外指定至多两名目标，直到本阶段结束或有角色死亡（结算中之【杀】仍完成）。"}], "cve": 3.7, "cveBurst": 6.4, "envTier": "超模预警区", "cveNote": "每装备+1杀次且可回收，常驻约3.7 CVE接近界徐盛线；【狂热】多目标扫射理论爆发达6.4 CVE。", "name": "马可波罗", "title": "玄木吟", "faction": "射", "hp": 4, "quote": "世界那么大，我想来看看。", "file": "wzry-044_马可波罗.png", "thumb": "wzry-044_马可波罗.jpg", "tags": ["装备联动", "多刀", "回收装备", "限定扫射"], "skills": [{"name": "左轮", "type": "锁定/触发", "text": "你装备区内每有一张牌，你于出牌阶段便可多使用一张【杀】。每轮限一次，当你失去装备区内的一张牌后，你可以获得弃牌堆中一张与之副类别相同的牌。"}, {"name": "狂热", "type": "限定技", "text": "限定技，出牌阶段，你可以令你于此阶段使用的【杀】可额外指定至多两名目标，直到本阶段结束或有角色死亡。"}], "scores": {"avgPower": 8.7, "variance": 6.4, "tempo": 8.3, "lore": 8.5, "novelty": 8.0, "synergy": 9.3, "ease": 8.2, "token": 9.2, "wording": 7.6, "counterplay": 6.8, "team": 6.5, "fun": 9.0}, "tempoCurve": [6.2, 7.8, 9.2, 9.4, 8.9, 8.2], "status": "过强预警", "risk": "高风险", "estSeconds": 20, "audit": [{"sev": "高风险平衡", "title": "双技能叠加爆发上限过高", "desc": "满装备4~5张牌时每回合可使用5~6张【杀】，搭配限定技【狂热】每张额外+2目标，单回合最高理论结算15~18次【杀】指人，配合包养/诸葛连弩类极易清场。"}, {"sev": "严重歧义", "title": "【左轮】“副类别”非标准口语词", "desc": "官方三国杀通常称“子类别”（如武器牌/防具牌/进攻坐骑/防御坐骑/宝物牌），且需明确“若弃牌堆中有之”。"}, {"sev": "术语规范", "title": "“直到有角色死亡”终止时机", "desc": "需明确是在结算中死亡立刻中止后续未结算【杀】的额外目标资格，还是仅限制后续使用的【杀】。"}], "patch": "① 将【左轮】的额外【杀】次数上限设为“至多+2”或改为“奇数/每两张装备+1次”；② “副类别”改为“子类别（装备栏类别）”；③ 【狂热】改为“你于此阶段使用的前两张【杀】可额外指定至多两名目标”。", "pillars": {"balance": 78.0, "mechanics": 86.0, "playability": 83.3, "interactivity": 74.3}, "total": 80.6, "wordCount": 119, "tier": "A", "baseRank": 10}, {"id": "wzry-045", "cveParts": {"draw": 0.0, "slash": 0.8, "survive": 0.0, "ctrl": 2.3, "dmg": 0.9, "cost": 0.6}, "whatIfs": [{"label": "灼日改出牌阶段限1 (-0.8)", "delta": {"ctrl": -0.8}}, {"label": "攻击范围封顶5 (-0.4)", "delta": {"ctrl": -0.4}}], "diffs": [{"skill": "余晖", "html": "游戏开始时，你废除武器栏。你可以将一张武器牌当【杀】使用或打出。你以此法使用或打出【杀】后，或你使用的【杀】造成伤害后，你于<del>武器栏</del><ins>武将牌</ins>上放置1枚“日”标记。你每有1枚“日”标记，攻击范围便+1<ins>（至多+4）</ins>。", "clean": "游戏开始时，你废除武器栏。你可以将一张武器牌当【杀】使用或打出。你以此法使用或打出【杀】后，或你使用的【杀】造成伤害后，你于武将牌上放置1枚“日”标记。你每有1枚“日”标记，攻击范围便+1（至多+4）。"}, {"skill": "灼日", "html": "出牌阶段<ins>限一次</ins>，你可以令一名其他角色进行判定，若判定牌的点数与你的攻击范围之和不小于13，其翻面（<del>每名角色限一次</del><ins>每局游戏每名角色限一次</ins>）。", "clean": "出牌阶段限一次，你可以令一名其他角色进行判定，若判定牌的点数与你的攻击范围之和不小于13，其翻面（每局游戏每名角色限一次）。"}], "cve": 3.4, "cveBurst": 5.2, "envTier": "超模预警区", "cveNote": "武器转杀+射程成长，无限制【灼日】免费翻面(≈2.2/次)推高期望至3.4+ CVE，后期压制力超线。", "name": "后羿", "title": "半神之弓", "faction": "射", "hp": 3, "quote": "苏醒了，猎杀时刻！", "file": "wzry-045_后羿.png", "thumb": "wzry-045_后羿.jpg", "tags": ["废除栏位", "日标记", "判定翻面", "武器转杀"], "skills": [{"name": "余晖", "type": "锁定/转化", "text": "游戏开始时，你废除武器栏。你可以将一张武器牌当【杀】使用或打出。你以此法使用或打出【杀】后，或你使用的【杀】造成伤害后，你于武器栏上放置1枚“日”标记。你每有1枚“日”标记，攻击范围便+1。"}, {"name": "灼日", "type": "主动技", "text": "出牌阶段，你可以令一名其他角色进行判定，若判定牌的点数与你的攻击范围之和不小于13，其翻面（每名角色限一次）。"}], "scores": {"avgPower": 8.3, "variance": 6.2, "tempo": 7.6, "lore": 9.1, "novelty": 9.0, "synergy": 9.0, "ease": 7.8, "token": 7.6, "wording": 7.8, "counterplay": 6.2, "team": 7.5, "fun": 8.4}, "tempoCurve": [5.8, 6.9, 8.1, 8.9, 9.2, 9.4], "status": "过强预警", "risk": "高风险", "estSeconds": 19, "audit": [{"sev": "高风险平衡", "title": "【灼日】无消耗且可反复点名", "desc": "牌面写“每名角色限一次”但未限制“出牌阶段限一次”！当攻击范围成长至6~7时，几乎半数判定直接翻面；在8人局可一回合内连续对多名敌人进行免费翻面判定，压制力过于夸张。"}, {"sev": "严重歧义", "title": "“每名角色限一次”周期未注明", "desc": "未说明是“每回合”“每轮”还是“整局游戏每名角色限一次”，这是线下争议最大的规则漏洞。"}, {"sev": "术语规范", "title": "废除武器栏后放置标记", "desc": "按官方规则，“日”标记放在武将牌上更清晰，避免与“废除栏位不可置入装备”产生视觉混淆。"}], "patch": "① 明确【灼日】限制为“出牌阶段限一次，每名角色限一次（或整局每名角色限一次）”，或增加代价“弃置一张牌/移去1枚日标记”；② 攻击范围上限建议封顶为5，避免后期判定必中翻面。", "pillars": {"balance": 73.7, "mechanics": 90.3, "playability": 77.3, "interactivity": 73.7}, "total": 78.8, "wordCount": 150, "tier": "A", "baseRank": 13}, {"id": "wzry-046", "cveParts": {"draw": 0.6, "slash": 0.0, "survive": 0.7, "ctrl": 1.6, "dmg": 0.0, "cost": 0.4}, "whatIfs": [{"label": "仅友方可拿潮 (+0.4)", "delta": {"draw": 0.4}}, {"label": "潮牌上限 3→2 (-0.5)", "delta": {"ctrl": -0.5}}], "diffs": [{"skill": "宿命", "html": "出牌阶段限一次，你可以将至多三张手牌分别扣置于至多三名其他角色的武将牌上，称为“潮”。其他角色计算与有“潮”的角色的距离时+1。你的准备阶段，你收回所有“潮”<ins>（你阵亡时，将所有“潮”置入弃牌堆）</ins>。", "clean": "出牌阶段限一次，你可以将至多三张手牌分别扣置于至多三名其他角色的武将牌上，称为“潮”。其他角色计算与有“潮”的角色的距离时+1。你的准备阶段，你收回所有“潮”（你阵亡时，将所有“潮”置入弃牌堆）。"}, {"skill": "漩涡", "html": "有“潮”的角色于其出牌阶段开始时，可以获得其武将牌上的所有“潮”。若如此做，此阶段内，你攻击范围内的角色也视为在其攻击范围内。<span style='color:#15803D;font-weight:600'>（原文规范）</span>", "clean": "有“潮”的角色于其出牌阶段开始时，可以获得其武将牌上的所有“潮”。若如此做，此阶段内，你攻击范围内的角色也视为在其攻击范围内。"}], "cve": 2.5, "cveBurst": 3.8, "envTier": "界限突破区", "cveNote": "“潮”牌暂存+防御距+1+队友射程共享，团队综合净收益稳在2.5 CVE左右，波动极低。", "name": "大乔", "title": "白鹤梁神女", "faction": "辅", "hp": 3, "quote": "天空，大海和你的回忆。", "file": "wzry-046_大乔.png", "thumb": "wzry-046_大乔.jpg", "tags": ["潮标记", "防御+1", "远程共享", "手牌暂存"], "skills": [{"name": "宿命", "type": "主动技", "text": "出牌阶段限一次，你可以将至多三张手牌分别扣置于至多三名其他角色的武将牌上，称为“潮”。其他角色计算与有“潮”的角色的距离时+1。你的准备阶段，你收回所有“潮”。"}, {"name": "漩涡", "type": "触发技", "text": "有“潮”的角色于其出牌阶段开始时，可以获得其武将牌上的所有“潮”。若如此做，此阶段内，你攻击范围内的角色也视为在其攻击范围内。"}], "scores": {"avgPower": 7.7, "variance": 8.2, "tempo": 7.9, "lore": 8.6, "novelty": 8.8, "synergy": 9.2, "ease": 7.6, "token": 7.2, "wording": 8.5, "counterplay": 7.8, "team": 9.3, "fun": 8.2}, "tempoCurve": [7.4, 8.0, 8.1, 7.9, 7.6, 7.4], "status": "健康黄金区", "risk": "低风险", "estSeconds": 18, "audit": [{"sev": "术语规范", "title": "扣置牌归属清晰度", "desc": "“分别扣置于至多三名其他角色的武将牌上”表达精确；线下需提醒若敌人拿到“潮”，大乔可决定是否只给队友——事实上敌方也可在自己回合主动获得“潮”白嫖牌。"}, {"sev": "线下优化", "title": "跨座位回收易遗漏", "desc": "最多同时在3名角色处放扣置牌，准备阶段需逐一收回；若大乔阵亡，建议补充“潮”进入弃牌堆的常规说明。"}], "patch": "设计非常优雅的团队辅！唯一建议：若不想敌方白嫖手牌，可将【漩涡】改为“仅限你选择的友方或令其弃置一牌”；或保留双向博弈作为趣味特色。", "pillars": {"balance": 79.3, "mechanics": 88.7, "playability": 77.7, "interactivity": 84.3}, "total": 82.2, "wordCount": 143, "tier": "A", "baseRank": 7}, {"id": "wzry-047", "cveParts": {"draw": 0.7, "slash": 0.0, "survive": 2.0, "ctrl": 0.4, "dmg": 0.5, "cost": 0.5}, "whatIfs": [{"label": "体力 6→4 (-0.7)", "delta": {"survive": -0.7}}, {"label": "反伤后移去塔 (-0.5)", "delta": {"ctrl": -0.4, "dmg": -0.1}}], "diffs": [{"skill": "磁力", "html": "游戏开始时，其他角色各将牌堆顶的一张牌扣置于武将牌上，称为“塔”。有“塔”的角色受到伤害后，可弃置两张手牌，令伤害来源<ins>（若存活）</ins>失去1点体力<ins>并移去此“塔”</ins>。你使用【杀】指定有“塔”的角色为目标后，可获得其“塔”<ins>；若你已受伤，则</ins>回复1点体力。", "clean": "游戏开始时，其他角色各将牌堆顶的一张牌扣置于武将牌上，称为“塔”。有“塔”的角色受到伤害后，可弃置两张手牌，令伤害来源（若存活）失去1点体力并移去此“塔”。你使用【杀】指定有“塔”的角色为目标后，可获得其“塔”；若你已受伤，则回复1点体力。"}], "cve": 3.1, "cveBurst": 4.3, "envTier": "现代精品区", "cveNote": "6血面板折算+“塔”牌拆1拿1回1血(≈3.0/次)+全场弃2伤1反伤威慑，长局韧性极强。", "name": "刘禅", "title": "天才门将", "faction": "辅", "hp": 6, "quote": "少爷我从不坑爹。", "file": "wzry-047_刘禅.png", "thumb": "wzry-047_刘禅.jpg", "tags": ["6血巨坦", "塔标记", "反伤威慑", "回血拆塔"], "skills": [{"name": "磁力", "type": "被动/触发", "text": "游戏开始时，其他角色各将牌堆顶的一张牌扣置于武将牌上，称为“塔”。有“塔”的角色受到伤害后，可弃置两张手牌，令伤害来源失去1点体力。你使用【杀】指定有“塔”的角色为目标后，可获得其“塔”并回复1点体力。"}], "scores": {"avgPower": 7.5, "variance": 7.3, "tempo": 7.2, "lore": 7.6, "novelty": 8.4, "synergy": 7.8, "ease": 8.1, "token": 6.8, "wording": 7.9, "counterplay": 7.0, "team": 8.4, "fun": 7.4}, "tempoCurve": [8.6, 8.2, 7.6, 7.0, 6.2, 5.5], "status": "偏极端待调", "risk": "高风险", "estSeconds": 17, "audit": [{"sev": "高风险平衡", "title": "6血上限+无限回血过高", "desc": "8人局共有7个“塔”，刘禅6血开局+每次出【杀】拆“塔”就拿1牌并回1血，相当于自带7张额外过牌和最多7点回复，极易沦为拖垮整场节奏的“超级血牛”。"}, {"sev": "线下优化", "title": "全场7张扣置牌管理繁琐", "desc": "开局所有其他角色都要从牌堆顶放1张“塔”牌，线下桌子容易混淆武将牌上标记与装备/判定牌。"}, {"sev": "术语规范", "title": "自伤与无来源伤害处理", "desc": "若伤害来源已阵亡或为无来源伤害（如闪电），“令伤害来源失去1点体力”需默认跳过；“弃置两张手牌”为全场共享反伤，大幅拖慢早期进攻意愿。"}], "patch": "① 将体力上限由6下调至4或5；② “回复1点体力”增加前提“若你已受伤”；③ 或将反伤“塔”改为一次消耗型（触发反伤后移去“塔”），大幅提升游戏节奏！", "pillars": {"balance": 73.3, "mechanics": 79.3, "playability": 76.0, "interactivity": 76.0}, "total": 76.0, "wordCount": 101, "tier": "B", "baseRank": 15}, {"id": "wzry-048", "cveParts": {"draw": 0.0, "slash": 0.7, "survive": 2.4, "ctrl": 0.4, "dmg": 0.2, "cost": 1.0}, "whatIfs": [{"label": "守护弃1张牌 (+0.7)", "delta": {"cost": -0.7}}, {"label": "蓄力上限 4→3 (+0.5)", "delta": {"slash": 0.3, "survive": 0.2}}], "diffs": [{"skill": "守护", "html": "出牌阶段限一次，你可以弃置两张<del>手牌</del><ins>牌</ins>，令你和一名其他角色各获得1点护盾值。", "clean": "出牌阶段限一次，你可以弃置两张牌，令你和一名其他角色各获得1点护盾值。"}, {"skill": "狂兽", "html": "蓄力技（0/4），当你造成伤害、受到伤害或发动〖守护〗后，你获得1点蓄力点。出牌阶段限一次，你可以消耗4点蓄力点，将护盾值增加至3点<ins>（若已≥3则不变）</ins>，本阶段你使用【杀】无距离限制且可多使用一张【杀】。", "clean": "蓄力技（0/4），当你造成伤害、受到伤害或发动〖守护〗后，你获得1点蓄力点。出牌阶段限一次，你可以消耗4点蓄力点，将护盾值增加至3点（若已≥3则不变），本阶段你使用【杀】无距离限制且可多使用一张【杀】。"}], "cve": 2.7, "cveBurst": 4.1, "envTier": "界限突破区", "cveNote": "弃2换双盾(≈0.8净赚)+4点蓄力补至3盾并多1无距杀，稳健攻防一体约2.7 CVE。", "name": "张飞", "title": "虎魄", "faction": "辅", "hp": 4, "quote": "心有猛虎！", "file": "wzry-048_张飞.png", "thumb": "wzry-048_张飞.jpg", "tags": ["护盾", "蓄力技", "团队保人", "变身爆发"], "skills": [{"name": "守护", "type": "主动技", "text": "出牌阶段限一次，你可以弃置两张手牌，令你和一名其他角色各获得1点护盾值。"}, {"name": "狂兽", "type": "蓄力技", "text": "蓄力技（0/4），当你造成伤害、受到伤害或发动〖守护〗后，你获得1点蓄力点。出牌阶段限一次，你可以消耗4点蓄力点，将护盾值增加至3点，本阶段你使用【杀】无距离限制且可多使用一张【杀】。"}], "scores": {"avgPower": 7.8, "variance": 8.1, "tempo": 7.7, "lore": 9.3, "novelty": 8.2, "synergy": 9.0, "ease": 8.8, "token": 8.0, "wording": 8.8, "counterplay": 8.0, "team": 8.8, "fun": 8.3}, "tempoCurve": [6.4, 7.2, 8.2, 8.6, 8.1, 7.6], "status": "黄金标杆", "risk": "低风险", "estSeconds": 14, "audit": [{"sev": "术语规范", "title": "护盾值“增加至3点”边界准确", "desc": "相比“获得3点护盾”，“增加至3点”有效防止了护盾无限堆叠；建议补一句“若你护盾值不小于3，则不变”。"}, {"sev": "线下优化", "title": "双计数器轻量协同", "desc": "同时追踪护盾与0/4蓄力，但两项均为直观整数（<=4），线下用骰子/筹码记录非常顺手。"}], "patch": "极佳的攻防一体辅助！若觉得【守护】弃2换双盾略亏牌差，可测试改为“弃置两张牌（含装备）或本回合未造成伤害时摸1张”。", "pillars": {"balance": 78.7, "mechanics": 88.3, "playability": 85.3, "interactivity": 83.7}, "total": 83.8, "wordCount": 128, "tier": "S", "baseRank": 6}, {"id": "wzry-049", "cveParts": {"draw": 0.0, "slash": 0.0, "survive": 1.7, "ctrl": 0.9, "dmg": 2.1, "cost": 1.4}, "whatIfs": [{"label": "全屏伤害 2→1 (-0.9)", "delta": {"dmg": -0.9}}, {"label": "免弃装备牌 (+0.8)", "delta": {"cost": -0.8}}], "diffs": [{"skill": "霸王", "html": "限定技，回合结束时，你可以弃置所有手牌和装备牌。若如此做，直到你的下个回合开始，你<del>防止会令你进入濒死状态的伤害</del><ins>体力值最低锁定为1（不防失去体力）</ins>，且其他角色于其回合内使用的牌结算结束后，若此牌在弃牌堆中，其将之扣置于其武将牌上，称为“霸王”。你的下个回合开始时，你对攻击范围内的所有其他角色各造成2点伤害<ins>，然后将其“霸王”牌全部置入弃牌堆</ins>。你计算与其他角色的距离-X（X为其“霸王”标记数）。", "clean": "限定技，回合结束时，你可以弃置所有手牌和装备牌。若如此做，直到你的下个回合开始，你体力值最低锁定为1（不防失去体力），且其他角色于其回合内使用的牌结算结束后，若此牌在弃牌堆中，其将之扣置于其武将牌上，称为“霸王”。你的下个回合开始时，你对攻击范围内的所有其他角色各造成2点伤害，然后将其“霸王”牌全部置入弃牌堆。你计算与其他角色的距离-X（X为其“霸王”标记数）。"}], "cve": 3.3, "cveBurst": 6.8, "envTier": "超模预警区", "cveNote": "5血+限定技锁血豁免+全屏2点直伤，单轮爆发CVE全池最高(6.8)，但非大招回合略白板。", "name": "项羽", "title": "霸王别姬", "faction": "战", "hp": 5, "quote": "天不容我，我必逆天！", "file": "wzry-049_项羽.png", "thumb": "wzry-049_项羽.jpg", "tags": ["限定技", "5血战神", "锁血反杀", "全屏AOE", "霸王标记"], "skills": [{"name": "霸王", "type": "限定技", "text": "限定技，回合结束时，你可以弃置所有手牌和装备牌。若如此做，直到你的下个回合开始，你防止会令你进入濒死状态的伤害，且其他角色于其回合内使用的牌结算结束后，若此牌在弃牌堆中，其将之扣置于其武将牌上，称为“霸王”。你的下个回合开始时，你对攻击范围内的所有其他角色各造成2点伤害。你计算与其他角色的距离-X（X为其“霸王”标记数）。"}], "scores": {"avgPower": 8.6, "variance": 5.8, "tempo": 7.5, "lore": 9.5, "novelty": 9.3, "synergy": 8.8, "ease": 6.4, "token": 6.2, "wording": 7.2, "counterplay": 7.6, "team": 6.0, "fun": 9.5}, "tempoCurve": [7.0, 7.6, 9.6, 7.8, 6.8, 6.2], "status": "高方差爆点", "risk": "高风险", "estSeconds": 28, "audit": [{"sev": "严重歧义", "title": "结算后“霸王”牌未写明如何清理", "desc": "下个回合开始造成2点伤害后，场上所有其他角色扣置的大量“霸王”牌是否置入弃牌堆？还是永久保留导致永远距离-X？牌面未明确。"}, {"sev": "高风险平衡", "title": "锁血+全屏2伤方差极大", "desc": "开大那一轮对手越出牌、距离越近，结算时几乎全员瞬间吃2点直伤（无视闪防具），翻盘爽感拉满，但若项羽开大前被针对控血或无装备，也可能变成自废武功。"}, {"sev": "术语规范", "title": "“防止会令你进入濒死状态的伤害”边界", "desc": "需明确对“失去体力”不生效，且若受到多点伤害（如酒杀2点时剩1血）是整次伤害全部防止还是仅防溢出部分。"}], "patch": "① 明确“造成伤害后，将所有‘霸王’牌置入弃牌堆”；② 注明“攻击范围此时仅计算基础攻击范围1（因装备已弃置）+距离-X”；③ “防止会令你进入濒死”改为“你体力值至少为1（锁定技豁免伤害至1点，不防失去体力）”。", "pillars": {"balance": 73.0, "mechanics": 92.0, "playability": 66.0, "interactivity": 77.0}, "total": 76.8, "wordCount": 162, "tier": "B", "baseRank": 14}, {"id": "wzry-003", "cveParts": {"draw": 0.6, "slash": 0.7, "survive": 0.9, "ctrl": 0.2, "dmg": 0.0, "cost": 0.3}, "whatIfs": [{"label": "【绽放】不计入使用次数 (+0.7)", "delta": {"slash": 0.7}}, {"label": "“风”改为至多3枚 (+0.3)", "delta": {"survive": 0.3}}], "diffs": [{"skill": "微笑", "html": "锁定技，当你造成或受到伤害后<ins>（若你存活）</ins>，你获得1枚“风”（至多2枚）。其他角色计算与你的距离+X（X为“风”数）。回合开始时，你移去所有“风”。", "clean": "锁定技，当你造成或受到伤害后（若你存活），你获得1枚“风”（至多2枚）。其他角色计算与你的距离+X（X为“风”数）。回合开始时，你移去所有“风”。"}, {"skill": "绽放", "html": "出牌阶段限一次，你可以将一张红色手牌当无距离限制的【杀】使用。若此【杀】未造成伤害，结算结束后，<ins>若此牌在弃牌堆中，</ins>你获得此牌。", "clean": "出牌阶段限一次，你可以将一张红色手牌当无距离限制的【杀】使用。若此【杀】未造成伤害，结算结束后，若此牌在弃牌堆中，你获得此牌。"}], "cveBurst": 3.3, "envTier": "界限突破区", "cveNote": "【微笑】伤害触发临时防御距离+1~2(≈0.9)+【绽放】红牌无距探【闪】未中回弹(≈1.5-0.3)，稳态约2.1 CVE，攻防节奏清爽克制。", "name": "小乔", "title": "恋之微风", "faction": "法", "hp": 3, "quote": "恋爱和战斗，都要勇往直前！", "file": "wzry-003_小乔.png", "thumb": "wzry-003_小乔.jpg", "tags": ["风标记", "防御距+X", "红牌转杀", "回弹回收"], "skills": [{"name": "微笑", "type": "锁定技", "text": "锁定技，当你造成或受到伤害后，你获得1枚“风”（至多2枚）。其他角色计算与你的距离+X（X为“风”数）。回合开始时，你移去所有“风”。"}, {"name": "绽放", "type": "主动技", "text": "出牌阶段限一次，你可以将一张红色手牌当无距离限制的【杀】使用。若此【杀】未造成伤害，结算结束后，你获得此牌。"}], "scores": {"avgPower": 7.3, "variance": 8.2, "tempo": 7.7, "lore": 8.9, "novelty": 8.1, "synergy": 8.5, "ease": 9.2, "token": 8.8, "wording": 8.6, "counterplay": 8.4, "team": 6.4, "fun": 8.0}, "tempoCurve": [7.1, 7.6, 7.9, 7.8, 7.5, 7.2], "status": "黄金标杆", "risk": "低风险", "estSeconds": 11, "audit": [{"sev": "术语规范", "title": "【绽放】回收需补弃牌堆判定", "desc": "“结算结束后，你获得此牌”建议补充“若此牌在弃牌堆中”，防止该转化牌被其他技能移走后引发追溯争议。"}, {"sev": "术语规范", "title": "【微笑】多点伤害触发与存活说明", "desc": "当前表述“受到伤害后”在单次受到2点伤害时仅获得1枚“风”；若希望按点叠加需改为“每受到1点伤害后”，并可注明“（若你存活）”。"}, {"sev": "线下优化", "title": "极其清爽的入门友好模板", "desc": "“风”上限2枚且回合开始清零，几乎零记忆负担；仅需留意在现代精品局中，【绽放】仍计入出牌阶段【杀】次数，进攻上限略保守。"}], "patch": "定稿度极高！仅需在【绽放】补全“若此牌在弃牌堆中”；若后续实测在精品池偏弱，可将【绽放】微调为“不计入使用次数（每回合限一次）”。", "pillars": {"balance": 77.3, "mechanics": 85.0, "playability": 88.7, "interactivity": 76.0}, "total": 81.8, "cve": 2.1, "wordCount": 121, "tier": "A", "baseRank": 8}, {"id": "wzry-010", "cveParts": {"draw": 1.0, "slash": 0.6, "survive": 1.4, "ctrl": 1.1, "dmg": 0.4, "cost": 1.2}, "whatIfs": [{"label": "【比翼】限普通【杀】(-0.6)", "delta": {"draw": -0.3, "ctrl": -0.3}}, {"label": "【护主】仅限防1点伤害 (-0.5)", "delta": {"survive": -0.5}}], "diffs": [{"skill": "雌雄", "html": "锁定技，若你的武器栏未被废除且为空，你视为装备【雌雄双股剑】<ins>（攻击范围为2，不可被弃置或获得）</ins>。你与其他角色视为异性。", "clean": "锁定技，若你的武器栏未被废除且为空，你视为装备【雌雄双股剑】（攻击范围为2，不可被弃置或获得）。你与其他角色视为异性。"}, {"skill": "比翼", "html": "出牌阶段限一次，当你使用【杀】或普通锦囊牌（【借刀杀人】除外）指定唯一目标后，你可以弃置一张与此牌颜色不同的手牌，为此牌额外指定一个<ins>合法</ins>目标。", "clean": "出牌阶段限一次，当你使用【杀】或普通锦囊牌（【借刀杀人】除外）指定唯一目标后，你可以弃置一张与此牌颜色不同的手牌，为此牌额外指定一个合法目标。"}, {"skill": "护主", "html": "当你于回合外受到伤害时，你可以选择一项，防止此伤害：①弃置<del>一张装备牌</del><ins>装备区内的一张牌</ins>并废除对应的装备栏；②失去〖雌雄〗或〖比翼〗。", "clean": "当你于回合外受到伤害时，你可以选择一项，防止此伤害：①弃置装备区内的一张牌并废除对应的装备栏；②失去〖雌雄〗或〖比翼〗。"}], "cveBurst": 5.5, "envTier": "现代精品区", "cveNote": "虚拟【雌雄双股剑】+全员异性(≈0.9)+【比翼】双目标【无中/顺/拆/杀】双触发(≈2.2)+【护主】多次防止回合外伤害(≈1.4)，扣除异色弃牌与废栏/失技代价折算约3.3 CVE。", "name": "干将莫邪", "title": "淬命双剑", "faction": "法", "hp": 3, "quote": "千锤，百炼。", "file": "wzry-010_干将莫邪.png", "thumb": "wzry-010_干将莫邪.jpg", "tags": ["虚拟武器", "双目标锦囊", "防伤保命", "废除栏位"], "skills": [{"name": "雌雄", "type": "锁定技", "text": "锁定技，若你的武器栏未被废除且为空，你视为装备【雌雄双股剑】。你与其他角色视为异性。"}, {"name": "比翼", "type": "主动技", "text": "出牌阶段限一次，当你使用【杀】或普通锦囊牌（【借刀杀人】除外）指定唯一目标后，你可以弃置一张与此牌颜色不同的手牌，为此牌额外指定一个目标。"}, {"name": "护主", "type": "触发技", "text": "当你于回合外受到伤害时，你可以选择一项，防止此伤害：①弃置一张装备牌并废除对应的装备栏；②失去〖雌雄〗或〖比翼〗。"}], "scores": {"avgPower": 8.3, "variance": 7.5, "tempo": 8.2, "lore": 9.4, "novelty": 9.1, "synergy": 9.4, "ease": 7.8, "token": 8.9, "wording": 7.4, "counterplay": 7.8, "team": 8.2, "fun": 9.1}, "tempoCurve": [8.1, 8.6, 8.5, 8.0, 7.3, 6.7], "status": "高强精品区", "risk": "中风险", "estSeconds": 20, "audit": [{"sev": "严重歧义", "title": "【比翼】额外目标合法性与【无中生有】结算", "desc": "牌面未写明“额外指定一个合法目标”，例如【杀】是否受攻击范围限制、【顺手牵羊】是否受距离1限制；对【无中生有】额外指定队友时收益极高，需明确是否允许。"}, {"sev": "严重歧义", "title": "【雌雄】虚拟装备不可拆顺与攻击范围", "desc": "“视为装备【雌雄双股剑】”应明确攻击范围为2且并非实体牌（不能被【过河拆桥】【顺手牵羊】【借刀杀人】指定）；同时废除武器栏后该技能自动失效。"}, {"sev": "术语规范", "title": "【护主】“弃置一张装备牌”来源不明", "desc": "未说明仅限装备区还是含手牌中的装备牌（若弃手牌装备并废除对应栏位，体验差异很大）；规范写法应为“弃置装备区内的一张牌并废除对应的装备栏”。"}, {"sev": "高风险平衡", "title": "【护主】可防任意点数单次伤害", "desc": "配合装备栏与双技能储备，前期面对酒杀或【霸王】全屏2伤时具备极强保命容错；但频繁失技会导致后期沦为白板，形成高开低走博弈。"}], "patch": "机制与IP契合度堪称惊艳！印卡前建议补全三处边界：①【比翼】注明“额外指定一个合法目标”；②【雌雄】注明虚拟武器不可被拆/顺/借刀；③【护主】明确“弃置装备区内的一张牌并废除对应的装备栏”。", "pillars": {"balance": 80.0, "mechanics": 93.0, "playability": 80.3, "interactivity": 83.7}, "total": 84.1, "cve": 3.3, "wordCount": 168, "tier": "S", "baseRank": 2}, {"id": "wzry-029", "cveParts": {"draw": 1.8, "slash": 0.0, "survive": 1.2, "ctrl": 2.0, "dmg": 0.0, "cost": 1.1}, "whatIfs": [{"label": "失败不强化【纱缚】(-1.0)", "delta": {"ctrl": -0.7, "survive": -0.3}}, {"label": "成功仅跳过弃牌阶段 (-0.4)", "delta": {"survive": -0.4}}], "diffs": [{"skill": "纱缚", "html": "每轮限一次，其他角色的出牌阶段开始时，你可以与其拼点。若你赢，其获得你的拼点牌，然后你选择一名除其以外的角色，本阶段其使用牌或发动技能<ins>选择目标</ins>时只能选择其自身或该角色为目标；若你没赢，本阶段其使用【杀】或指定唯一目标的普通锦囊牌时，可以额外指定你为目标<ins>（无距离限制）</ins>。", "clean": "每轮限一次，其他角色的出牌阶段开始时，你可以与其拼点。若你赢，其获得你的拼点牌，然后你选择一名除其以外的角色，本阶段其使用牌或发动技能选择目标时只能选择其自身或该角色为目标；若你没赢，本阶段其使用【杀】或指定唯一目标的普通锦囊牌时，可以额外指定你为目标（无距离限制）。"}, {"skill": "心无", "html": "使命技，每轮限一次，当你拼点结束后，你可以摸X张牌，然后失去1点体力（X为你<ins>摸牌前</ins>当前的体力值）。成功：准备阶段，若你的体力值为1，你回复1点体力，此后你跳过判定阶段和弃牌阶段。失败：当你进入濒死状态时，你<del>回复1点体力</del><ins>将体力值回复至1点</ins><ins>（若未触发成功）</ins>，此后【纱缚】改为每轮限两次，且你拼点的点数+3（至多为K）。", "clean": "使命技，每轮限一次，当你拼点结束后，你可以摸X张牌，然后失去1点体力（X为你摸牌前当前的体力值）。成功：准备阶段，若你的体力值为1，你回复1点体力，此后你跳过判定阶段和弃牌阶段。失败：当你进入濒死状态时，你将体力值回复至1点（若未触发成功），此后【纱缚】改为每轮限两次，且你拼点的点数+3（至多为K）。"}], "cveBurst": 6.2, "envTier": "超模预警区", "cveNote": "【心无】沿途拼点摸3+2牌且成功永久免判定免弃牌/失败免费濒死回1+双倍【纱缚】拼点+3，叠加【纱缚】强控目标，稳态达3.9 CVE（超界徐盛线）！", "name": "西施", "title": "归墟梦演", "faction": "法", "hp": 3, "quote": "看，飞碟！", "file": "wzry-029_西施.png", "thumb": "wzry-029_西施.jpg", "tags": ["使命技", "拼点控场", "强制目标", "双赢进化"], "skills": [{"name": "纱缚", "type": "触发技", "text": "每轮限一次，其他角色的出牌阶段开始时，你可以与其拼点。若你赢，其获得你的拼点牌，然后你选择一名除其以外的角色，本阶段其使用牌或发动技能时只能选择其自身或该角色为目标；若你没赢，本阶段其使用【杀】或指定唯一目标的普通锦囊牌时，可以额外指定你为目标。"}, {"name": "心无", "type": "使命技", "text": "使命技，每轮限一次，当你拼点结束后，你可以摸X张牌，然后失去1点体力（X为你当前的体力值）。成功：准备阶段，若你的体力值为1，你回复1点体力，此后你跳过判定阶段和弃牌阶段。失败：当你进入濒死状态时，你回复1点体力，此后【纱缚】改为每轮限两次，且你拼点的点数+3（至多为K）。"}], "scores": {"avgPower": 8.9, "variance": 6.0, "tempo": 8.6, "lore": 9.2, "novelty": 9.5, "synergy": 9.4, "ease": 6.1, "token": 7.3, "wording": 6.4, "counterplay": 6.2, "team": 8.3, "fun": 9.0}, "tempoCurve": [7.8, 8.8, 9.2, 8.7, 8.2, 7.6], "status": "过强预警", "risk": "高风险", "estSeconds": 29, "audit": [{"sev": "高风险平衡", "title": "双赢使命技+永久免判定免弃牌严重超模", "desc": "成功（回1血+永久跳过判定/弃牌阶段）与失败（濒死直接回血+【纱缚】每轮2次且拼点+3）均为巨大正收益！配合沿途摸X牌自残，综合期望3.9 CVE已越过界徐盛上限锚(3.8)。"}, {"sev": "严重歧义", "title": "【心无】濒死“回复1点体力”与多伤溢出漏洞", "desc": "若西施1血受到2点伤害变为-1血，“回复1点体力”后仍为0点仍在濒死；且未明确是否直接跳过求桃结算，建议改为“将体力值回复至1点”。"}, {"sev": "严重歧义", "title": "【纱缚】封锁目标对AOE/多目标锦囊与技能的边界", "desc": "【南蛮入侵】【万箭齐发】【五谷丰登】等全屏牌与无目标技能是否允许使用？需限定为“选择目标时只能选择其自身或该角色（无法满足则不可使用）”。"}, {"sev": "术语规范", "title": "【纱缚】“额外指定你为目标”的距离与拼点范围", "desc": "未注明西施在攻击范围外时能否被额外指定；且【心无】“当你拼点结束后”会触发于被他人拼点时，需确认是否符合设计意图。"}], "patch": "① 重构【心无】失败分支为中性兜底（仅将体力回复至1点，不追加双倍【纱缚】+3拼点），或削弱成功奖励为仅跳过弃牌阶段；② 【纱缚】补齐“选择目标时”与“无距离限制”；③ 明确“当你拼点结束后”是否仅限【纱缚】。", "pillars": {"balance": 78.3, "mechanics": 93.7, "playability": 66.0, "interactivity": 78.3}, "total": 79.1, "cve": 3.9, "wordCount": 260, "tier": "A", "baseRank": 12}];
+const IMG_MAP = {"wzry-020": "./cards/wzry-020.webp", "wzry-014": "./cards/wzry-014.webp", "wzry-017": "./cards/wzry-017.webp", "wzry-033": "./cards/wzry-033.webp", "wzry-039": "./cards/wzry-039.webp", "wzry-043": "./cards/wzry-043.webp", "wzry-044": "./cards/wzry-044.webp", "wzry-045": "./cards/wzry-045.webp", "wzry-046": "./cards/wzry-046.webp", "wzry-047": "./cards/wzry-047.webp", "wzry-048": "./cards/wzry-048.webp", "wzry-049": "./cards/wzry-049.webp", "wzry-003": "./cards/wzry-003.webp", "wzry-010": "./cards/wzry-010.webp", "wzry-029": "./cards/wzry-029.webp"};
+
+const FACTION_COLOR = {
+  "战": "#C2412D",
+  "刺": "#6D4596",
+  "法": "#2E5FA8",
+  "射": "#1F7A65",
+  "辅": "#4A5E6A"
+};
+
+const DIMS = [
+  { key: "avgPower", label: "强度均值", pillar: "balance" },
+  { key: "variance", label: "方差稳定", pillar: "balance" },
+  { key: "tempo", label: "轮次曲线", pillar: "balance" },
+  { key: "lore", label: "IP还原度", pillar: "mechanics" },
+  { key: "novelty", label: "规则创新", pillar: "mechanics" },
+  { key: "synergy", label: "技能协同", pillar: "mechanics" },
+  { key: "ease", label: "结算易读", pillar: "playability" },
+  { key: "token", label: "标记便利", pillar: "playability" },
+  { key: "wording", label: "措辞严谨", pillar: "playability" },
+  { key: "counterplay", label: "对手博弈", pillar: "interactivity" },
+  { key: "team", label: "团队配合", pillar: "interactivity" },
+  { key: "fun", label: "操作爽感", pillar: "interactivity" }
+];
+
+const PILLARS = [
+  { key: "balance", label: "数值平衡", color: "#C2412D" },
+  { key: "mechanics", label: "机制契合", color: "#2E5FA8" },
+  { key: "playability", label: "线下可玩", color: "#1F7A65" },
+  { key: "interactivity", label: "交互乐趣", color: "#B45309" }
+];
+
+const STATE = {
+  activeTab: "overview",
+  selectedId: "wzry-020",
+  galleryFaction: "ALL",
+  galleryRisk: "ALL",
+  gallerySort: "total",
+  pkA: "wzry-020",
+  pkB: "wzry-049",
+  auditCol: "baseRank",
+  auditDir: 1,
+  weights: { balance: 30, mechanics: 25, playability: 25, interactivity: 20 }
+};
+
+const tip = document.getElementById("tooltip");
+function showTip(evt, html) {
+  tip.innerHTML = html;
+  tip.style.display = "block";
+  const x = Math.min(window.innerWidth - 275, evt.clientX + 14);
+  const y = Math.min(window.innerHeight - 140, evt.clientY + 14);
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+function avg(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0) / arr.length : 0; }
+function getGen(id) { return GENERALS.find(g => g.id === id) || GENERALS[0]; }
+function getTier(score) {
+  if (score >= 86) return "S+";
+  if (score >= 82.5) return "S";
+  if (score >= 78.5) return "A";
+  if (score >= 74) return "B";
+  return "C";
+}
+function poolAvgDim(key) { return avg(GENERALS.map(g => g.scores[key])); }
+function quantile(sorted, q) {
+  const pos = (sorted.length - 1) * q;
+  const base = Math.floor(pos);
+  const rest = pos - base;
+  return sorted[base + 1] !== undefined ? sorted[base] + rest * (sorted[base + 1] - sorted[base]) : sorted[base];
+}
+
+// Compute percentile rank within pool
+function percentile(val, arr) {
+  const less = arr.filter(x => x < val).length;
+  const eq = arr.filter(x => x === val).length;
+  return Math.round(((less + 0.5 * eq) / arr.length) * 100);
+}
+
+// -------- TAB SWITCHING --------
+function switchTab(tab) {
+  STATE.activeTab = tab;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+  if (tab === "overview") renderOverview();
+  if (tab === "gallery") renderGallery();
+  if (tab === "pk") renderPk();
+  if (tab === "audit") renderAudit();
+  if (tab === "cvelab") renderCveLab();
+  if (tab === "synergy") renderSynergy();
+  if (tab === "weights") renderWeights();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("mainNav").addEventListener("click", (e) => {
+  const btn = e.target.closest(".nav-btn");
+  if (btn) switchTab(btn.dataset.tab);
+});
+
+// Lightbox
+function openLightbox(src) {
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
+function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); }
+document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+document.getElementById("lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") closeLightbox(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+
+// -------- TAB 1: OVERVIEW --------
+function renderOverview() {
+  renderKPIs();
+  renderBenchmarkChart();
+  renderLadderChart();
+  renderQuadrantChart();
+  renderFactionRadar();
+  renderBoxplot();
+  renderHeatmap();
+  renderWordScatter();
+  renderDistribution();
+}
+
+function renderKPIs() {
+  const totalMean = avg(GENERALS.map(g => g.total));
+  const avgWords = avg(GENERALS.map(g => g.wordCount));
+  const highRisk = GENERALS.filter(g => g.risk === "高风险").length;
+  const issueCount = GENERALS.reduce((s,g) => s + g.audit.length, 0);
+  const topG = [...GENERALS].sort((a,b)=>b.total-a.total)[0];
+  const factionCounts = {};
+  GENERALS.forEach(g => factionCounts[g.faction] = (factionCounts[g.faction]||0) + 1);
+
+  const items = [
+    { label: "实卡样本总数", val: GENERALS.length, sub: `战${factionCounts['战']||0} · 刺${factionCounts['刺']||0} · 法${factionCounts['法']||0} · 射${factionCounts['射']||0} · 辅${factionCounts['辅']||0}`, c: "#1C1917" },
+    { label: "全池综合均分", val: totalMean.toFixed(1), sub: `最高 ${topG.name} ${topG.total.toFixed(1)} (${topG.tier})`, c: "#2E5FA8" },
+    { label: "线下可玩均分", val: avg(GENERALS.map(g=>g.pillars.playability)).toFixed(1), sub: `平均结算耗时 ${avg(GENERALS.map(g=>g.estSeconds)).toFixed(0)} 秒/回合`, c: "#1F7A65" },
+    { label: "高风险预警卡", val: highRisk, sub: `${GENERALS.filter(g=>g.risk==="高风险").map(g=>g.name).join(" · ")}（共${highRisk}张）`, c: "#C2412D" },
+    { label: "平均牌面字数", val: Math.round(avgWords), sub: `共检出 ${issueCount} 条规则与平衡建议`, c: "#B45309" }
+  ];
+  document.getElementById("kpiGrid").innerHTML = items.map(it => `
+    <div class="kpi" style="--kpi-c:${it.c}">
+      <div class="kpi-label">${it.label}</div>
+      <div class="kpi-val">${it.val}</div>
+      <div class="kpi-sub">${it.sub}</div>
+    </div>
+  `).join("");
+}
+
+
+const BENCHMARKS = [
+  { name: "界马超", label: "底线 1.8", val: 1.8, color: "#78716C" },
+  { name: "界孙权", label: "黄金锚 2.8", val: 2.8, color: "#15803D" },
+  { name: "界徐盛", label: "上限锚 3.8", val: 3.8, color: "#B45309" },
+  { name: "超模红线", label: "红线 4.5", val: 4.5, color: "#B91C1C" }
+];
+
+function renderBenchmarkChart() {
+  const list = [...GENERALS].sort((a,b) => b.cve - a.cve);
+  const W = 1120, rowH = 30, padL = 104, padR = 110, padT = 32, padB = 30;
+  const H = padT + list.length * rowH + padB;
+  const plotW = W - padL - padR;
+  const xMin = 0.8, xMax = 7.2;
+  const sx = v => padL + ((v - xMin) / (xMax - xMin)) * plotW;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  // Shaded zones
+  svg += `<rect x="${sx(1.8)}" y="${padT}" width="${sx(2.8)-sx(1.8)}" height="${H-padT-padB}" fill="#EFF6FF" opacity="0.45"/>`;
+  svg += `<rect x="${sx(2.8)}" y="${padT}" width="${sx(3.8)-sx(2.8)}" height="${H-padT-padB}" fill="#ECFDF5" opacity="0.55"/>`;
+  svg += `<rect x="${sx(4.5)}" y="${padT}" width="${sx(xMax)-sx(4.5)}" height="${H-padT-padB}" fill="#FEF2F2" opacity="0.5"/>`;
+
+  // X ticks
+  [1, 2, 3, 4, 5, 6, 7].forEach(v => {
+    const x = sx(v);
+    svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#ECE8DF"/>`;
+    svg += `<text x="${x}" y="${H-10}" text-anchor="middle" font-size="10.5" fill="#78716C" font-family="var(--font-mono)">${v.toFixed(1)}</text>`;
+  });
+
+  // Benchmark vertical lines
+  BENCHMARKS.forEach(bm => {
+    const x = sx(bm.val);
+    svg += `<line x1="${x}" y1="${padT-4}" x2="${x}" y2="${H-padB}" stroke="${bm.color}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    svg += `<text x="${x}" y="${padT-10}" text-anchor="middle" font-size="10" font-weight="700" fill="${bm.color}">${bm.name} (${bm.val})</text>`;
+  });
+
+  list.forEach((g, i) => {
+    const y = padT + i * rowH + rowH/2;
+    const x1 = sx(g.cve), x2 = sx(g.cveBurst);
+    const diff = g.cve - 2.8;
+    const diffTxt = (diff >= 0 ? "+" : "") + diff.toFixed(1);
+    const envCol = g.envTier.includes("超模") ? "#B91C1C" : g.envTier.includes("偏弱") ? "#78716C" : g.envTier.includes("精品") ? "#15803D" : "#2E5FA8";
+    svg += `<g class="bm-row" data-id="${g.id}" style="cursor:pointer">`;
+    svg += `<rect x="0" y="${padT+i*rowH}" width="${W}" height="${rowH}" fill="transparent"/>`;
+    svg += `<text x="${padL-10}" y="${y+4}" text-anchor="end" font-size="12" font-weight="700" fill="#1C1917" font-family="var(--font-serif)">${g.name} <tspan font-size="10" fill="${FACTION_COLOR[g.faction]}" font-family="var(--font-sans)">${g.faction}</tspan></text>`;
+    svg += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${FACTION_COLOR[g.faction]}" stroke-width="3" opacity="0.35" stroke-linecap="round"/>`;
+    svg += `<circle cx="${x1}" cy="${y}" r="5.5" fill="${FACTION_COLOR[g.faction]}" stroke="#fff" stroke-width="1.4"/>`;
+    svg += `<polygon points="${x2},${y-5.5} ${x2+5.5},${y} ${x2},${y+5.5} ${x2-5.5},${y}" fill="#fff" stroke="#C2412D" stroke-width="1.8"/>`;
+    svg += `<text x="${W-padR+10}" y="${y+4}" font-size="10.5" font-weight="700" fill="${envCol}" font-family="var(--font-mono)">${g.cve.toFixed(1)} (${diffTxt})</text>`;
+    svg += `</g>`;
+  });
+  svg += `</svg>`;
+  const el = document.getElementById("chartBenchmark");
+  el.innerHTML = svg;
+  el.querySelectorAll(".bm-row").forEach(row => {
+    const g = getGen(row.dataset.id);
+    row.addEventListener("mousemove", e => showTip(e, `<strong>${g.name} · ${g.envTier}</strong><br>常规期望: <span class="mono">${g.cve.toFixed(1)} CVE</span> (相对界孙权 ${(g.cve-2.8>=0?'+':'')+(g.cve-2.8).toFixed(1)})<br>爆发上限: <span class="mono">${g.cveBurst.toFixed(1)} CVE</span><br><span style="color:#d6d3d1">${g.cveNote}</span>`));
+    row.addEventListener("mouseleave", hideTip);
+    row.addEventListener("click", () => { STATE.selectedId = g.id; switchTab("gallery"); });
+  });
+}
+
+function renderLadderChart() {
+  const ranked = [...GENERALS].sort((a,b) => b.total - a.total);
+  const W = 720, rowH = 34, padL = 88, padR = 72, padT = 14, padB = 26;
+  const H = padT + ranked.length * rowH + padB;
+  const plotW = W - padL - padR;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  // Gridlines
+  [0, 20, 40, 60, 80, 100].forEach(v => {
+    const x = padL + (v / 100) * plotW;
+    svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#ECE8DF" stroke-dasharray="3 3"/>`;
+    svg += `<text x="${x}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="#78716C" font-family="var(--font-mono)">${v}</text>`;
+  });
+  // Average line
+  const meanX = padL + (avg(GENERALS.map(g=>g.total))/100)*plotW;
+  svg += `<line x1="${meanX}" y1="${padT-4}" x2="${meanX}" y2="${H-padB}" stroke="#1C1917" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.5"/>`;
+
+  ranked.forEach((g, i) => {
+    const y = padT + i * rowH;
+    const cBal = g.pillars.balance * 0.30;
+    const cMec = g.pillars.mechanics * 0.25;
+    const cPla = g.pillars.playability * 0.25;
+    const cInt = g.pillars.interactivity * 0.20;
+    const segs = [
+      { v: cBal, color: "#C2412D", name: "数值平衡" },
+      { v: cMec, color: "#2E5FA8", name: "机制契合" },
+      { v: cPla, color: "#1F7A65", name: "线下可玩" },
+      { v: cInt, color: "#B45309", name: "交互乐趣" }
+    ];
+    svg += `<g class="ladder-row" data-id="${g.id}" style="cursor:pointer">`;
+    svg += `<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>`;
+    svg += `<text x="${padL-8}" y="${y+21}" text-anchor="end" font-size="12" font-weight="700" fill="#1C1917" font-family="var(--font-serif)">${i+1}. ${g.name}</text>`;
+    svg += `<circle cx="14" cy="${y+17}" r="4.5" fill="${FACTION_COLOR[g.faction]}"/>`;
+    let curX = padL;
+    segs.forEach(s => {
+      const sw = (s.v / 100) * plotW;
+      svg += `<rect x="${curX}" y="${y+8}" width="${Math.max(0, sw-1)}" height="18" rx="2.5" fill="${s.color}" opacity="0.88"
+        data-tip="${g.name} · ${s.name}: 贡献 ${s.v.toFixed(1)} 分"/>`;
+      curX += sw;
+    });
+    svg += `<text x="${curX + 7}" y="${y+21}" font-size="11.5" font-weight="700" fill="#1C1917" font-family="var(--font-mono)">${g.total.toFixed(1)} ${g.tier}</text>`;
+    svg += `</g>`;
+  });
+  svg += `</svg>`;
+  const el = document.getElementById("chartLadder");
+  el.innerHTML = svg;
+  el.querySelectorAll("[data-tip]").forEach(node => {
+    node.addEventListener("mousemove", e => showTip(e, `<strong>${node.dataset.tip}</strong><br><span style="color:#d6d3d1">点击查看单卡深度评测</span>`));
+    node.addEventListener("mouseleave", hideTip);
+  });
+  el.querySelectorAll(".ladder-row").forEach(row => {
+    row.addEventListener("click", () => {
+      STATE.selectedId = row.dataset.id;
+      switchTab("gallery");
+    });
+  });
+}
+
+function renderQuadrantChart() {
+  const W = 500, H = 370, padL = 48, padR = 24, padT = 26, padB = 40;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xMin = 6.0, xMax = 9.2, yMin = 5.6, yMax = 9.4;
+  const sx = v => padL + ((v - xMin) / (xMax - xMin)) * plotW;
+  const sy = v => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+  const meanP = avg(GENERALS.map(g => g.scores.avgPower));
+  const sqBenchX = 7.5; // 界孙权基准锚
+  const meanE = avg(GENERALS.map(g => g.pillars.playability / 10));
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  // Quadrant tint
+  svg += `<rect x="${sx(meanP)}" y="${padT}" width="${padL+plotW-sx(meanP)}" height="${sy(meanE)-padT}" fill="#ECFDF5" opacity="0.55"/>`;
+  svg += `<rect x="${padL}" y="${padT}" width="${sx(meanP)-padL}" height="${sy(meanE)-padT}" fill="#EFF6FF" opacity="0.5"/>`;
+  svg += `<rect x="${sx(meanP)}" y="${sy(meanE)}" width="${padL+plotW-sx(meanP)}" height="${padT+plotH-sy(meanE)}" fill="#FEF2F2" opacity="0.5"/>`;
+  svg += `<rect x="${padL}" y="${sy(meanE)}" width="${sx(meanP)-padL}" height="${padT+plotH-sy(meanE)}" fill="#F5F5F4" opacity="0.65"/>`;
+
+  // Quadrant labels
+  svg += `<text x="${padL+plotW-6}" y="${padT+14}" text-anchor="end" font-size="10.5" fill="#166534" font-weight="700">黄金标杆区 (高强·顺畅)</text>`;
+  svg += `<text x="${padL+6}" y="${padT+14}" font-size="10.5" fill="#1E40AF" font-weight="700">轻快入门区 (可控·顺畅)</text>`;
+  svg += `<text x="${padL+plotW-6}" y="${padT+plotH-8}" text-anchor="end" font-size="10.5" fill="#991B1B" font-weight="700">高强复杂区 (需防失衡)</text>`;
+  svg += `<text x="${padL+6}" y="${padT+plotH-8}" font-size="10.5" fill="#57534E" font-weight="700">待优化区</text>`;
+
+  // Axes
+  svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="#D0C9BA"/>`;
+  svg += `<line x1="${sx(meanP)}" y1="${padT}" x2="${sx(meanP)}" y2="${padT+plotH}" stroke="#78716C" stroke-dasharray="4 3"/>`;
+  svg += `<line x1="${sx(sqBenchX)}" y1="${padT}" x2="${sx(sqBenchX)}" y2="${padT+plotH}" stroke="#15803D" stroke-width="1.3" stroke-dasharray="2 2"/>`;
+  svg += `<text x="${sx(sqBenchX)+3}" y="${padT+plotH-22}" font-size="9" font-weight="700" fill="#15803D">界孙权线</text>`;
+  svg += `<line x1="${padL}" y1="${sy(meanE)}" x2="${padL+plotW}" y2="${sy(meanE)}" stroke="#78716C" stroke-dasharray="4 3"/>`;
+
+  [6.5, 7.0, 7.5, 8.0, 8.5, 9.0].forEach(v => {
+    svg += `<text x="${sx(v)}" y="${H-22}" text-anchor="middle" font-size="10" fill="#78716C" font-family="var(--font-mono)">${v.toFixed(1)}</text>`;
+  });
+  [6.0, 7.0, 8.0, 9.0].forEach(v => {
+    svg += `<text x="${padL-7}" y="${sy(v)+3}" text-anchor="end" font-size="10" fill="#78716C" font-family="var(--font-mono)">${v.toFixed(1)}</text>`;
+  });
+  svg += `<text x="${padL+plotW/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#44403C" font-weight="600">强度均值 (Average Power) →</text>`;
+  svg += `<text x="14" y="${padT+plotH/2}" text-anchor="middle" font-size="11" fill="#44403C" font-weight="600" transform="rotate(-90 14 ${padT+plotH/2})">线下可玩性 (/10) →</text>`;
+
+  GENERALS.forEach(g => {
+    const cx = sx(g.scores.avgPower);
+    const cy = sy(g.pillars.playability / 10);
+    const r = 7 + (g.scores.novelty - 7.5) * 4.5;
+    svg += `<g class="q-pt" data-id="${g.id}" style="cursor:pointer">
+      <circle cx="${cx}" cy="${cy}" r="${Math.max(8, r)}" fill="${FACTION_COLOR[g.faction]}" fill-opacity="0.78" stroke="#fff" stroke-width="1.6"/>
+      <text x="${cx}" y="${cy - Math.max(8, r) - 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1917">${g.name}</text>
+    </g>`;
+  });
+  svg += `</svg>`;
+  const el = document.getElementById("chartQuadrant");
+  el.innerHTML = svg;
+  el.querySelectorAll(".q-pt").forEach(pt => {
+    const g = getGen(pt.dataset.id);
+    pt.addEventListener("mousemove", e => showTip(e, `<strong>${g.name}</strong> (${g.faction}·${g.hp}血)<br>强度均值: <span class="mono">${g.scores.avgPower.toFixed(1)}</span><br>线下可玩: <span class="mono">${(g.pillars.playability/10).toFixed(2)}</span><br>规则创新: <span class="mono">${g.scores.novelty.toFixed(1)}</span><br>状态: ${g.status}`));
+    pt.addEventListener("mouseleave", hideTip);
+    pt.addEventListener("click", () => { STATE.selectedId = g.id; switchTab("gallery"); });
+  });
+
+  document.getElementById("factionLegend").innerHTML = Object.keys(FACTION_COLOR).map(f =>
+    `<span class="legend-item"><span class="legend-sw" style="background:${FACTION_COLOR[f]};border-radius:50%"></span>${f}</span>`
+  ).join("");
+}
+
+function renderFactionRadar() {
+  const W = 500, H = 330, cx = 220, cy = 165, R = 112;
+  const axes = PILLARS;
+  const factions = Object.keys(FACTION_COLOR);
+  const fMeans = {};
+  factions.forEach(f => {
+    const list = GENERALS.filter(g => g.faction === f);
+    fMeans[f] = axes.map(a => avg(list.map(g => g.pillars[a.key])));
+  });
+
+  const pt = (i, val) => {
+    const ang = -Math.PI/2 + (Math.PI*2*i)/axes.length;
+    const rad = (Math.max(0, val - 50) / 50) * R;
+    return [cx + Math.cos(ang)*rad, cy + Math.sin(ang)*rad];
+  };
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [60, 70, 80, 90, 100].forEach(lvl => {
+    const pts = axes.map((_, i) => pt(i, lvl).join(",")).join(" ");
+    svg += `<polygon points="${pts}" fill="none" stroke="#E4DFD4" stroke-width="1"/>`;
+    const [lx, ly] = pt(0, lvl);
+    svg += `<text x="${lx+4}" y="${ly+3}" font-size="9" fill="#A8A29E" font-family="var(--font-mono)">${lvl}</text>`;
+  });
+  axes.forEach((a, i) => {
+    const [x, y] = pt(i, 100);
+    const [tx, ty] = pt(i, 114);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#D0C9BA"/>`;
+    svg += `<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1917">${a.label}</text>`;
+  });
+
+  factions.forEach(f => {
+    const pts = fMeans[f].map((v, i) => pt(i, v).join(",")).join(" ");
+    svg += `<polygon points="${pts}" fill="${FACTION_COLOR[f]}" fill-opacity="0.10" stroke="${FACTION_COLOR[f]}" stroke-width="2"
+      data-ftip="${f}"/>`;
+  });
+
+  // Right side legend table
+  factions.forEach((f, idx) => {
+    const ly = 56 + idx * 46;
+    const cnt = GENERALS.filter(g=>g.faction===f).length;
+    svg += `<rect x="372" y="${ly}" width="10" height="10" rx="2" fill="${FACTION_COLOR[f]}"/>`;
+    svg += `<text x="388" y="${ly+9}" font-size="12" font-weight="700" fill="#1C1917">${f}系 (${cnt}名)</text>`;
+    svg += `<text x="388" y="${ly+24}" font-size="10.2" fill="#78716C" font-family="var(--font-mono)">平${fMeans[f][0].toFixed(0)} 机${fMeans[f][1].toFixed(0)} 可${fMeans[f][2].toFixed(0)} 交${fMeans[f][3].toFixed(0)}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById("chartFactionRadar").innerHTML = svg;
+}
+
+function renderBoxplot() {
+  const W = 500, H = 330, padL = 48, padR = 24, padT = 28, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const yMin = 58, yMax = 96;
+  const sy = v => padT + (1 - (v - yMin)/(yMax - yMin)) * plotH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [60, 70, 80, 90].forEach(v => {
+    svg += `<line x1="${padL}" y1="${sy(v)}" x2="${padL+plotW}" y2="${sy(v)}" stroke="#ECE8DF" stroke-dasharray="3 3"/>`;
+    svg += `<text x="${padL-8}" y="${sy(v)+3}" text-anchor="end" font-size="10" fill="#78716C" font-family="var(--font-mono)">${v}</text>`;
+  });
+
+  const colW = plotW / PILLARS.length;
+  PILLARS.forEach((p, i) => {
+    const vals = GENERALS.map(g => g.pillars[p.key]).sort((a,b)=>a-b);
+    const mn = vals[0], mx = vals[vals.length-1];
+    const q1 = quantile(vals, 0.25), med = quantile(vals, 0.5), q3 = quantile(vals, 0.75);
+    const cx = padL + i * colW + colW/2;
+    const bw = 38;
+    svg += `<g data-boxtip="${p.label}|${mn}|${q1.toFixed(1)}|${med.toFixed(1)}|${q3.toFixed(1)}|${mx}">`;
+    svg += `<line x1="${cx}" y1="${sy(mn)}" x2="${cx}" y2="${sy(mx)}" stroke="${p.color}" stroke-width="1.6"/>`;
+    svg += `<line x1="${cx-12}" y1="${sy(mn)}" x2="${cx+12}" y2="${sy(mn)}" stroke="${p.color}" stroke-width="1.6"/>`;
+    svg += `<line x1="${cx-12}" y1="${sy(mx)}" x2="${cx+12}" y2="${sy(mx)}" stroke="${p.color}" stroke-width="1.6"/>`;
+    svg += `<rect x="${cx-bw/2}" y="${sy(q3)}" width="${bw}" height="${Math.max(2, sy(q1)-sy(q3))}" rx="4" fill="${p.color}" fill-opacity="0.22" stroke="${p.color}" stroke-width="2"/>`;
+    svg += `<line x1="${cx-bw/2}" y1="${sy(med)}" x2="${cx+bw/2}" y2="${sy(med)}" stroke="${p.color}" stroke-width="2.6"/>`;
+    vals.forEach(v => {
+      svg += `<circle cx="${cx + ((Math.sin(v*13+i)*8))}" cy="${sy(v)}" r="2.7" fill="${p.color}" opacity="0.65"/>`;
+    });
+    svg += `<text x="${cx}" y="${sy(med)-6}" text-anchor="middle" font-size="10" font-weight="700" fill="${p.color}" font-family="var(--font-mono)">${med.toFixed(1)}</text>`;
+    svg += `<text x="${cx}" y="${H-20}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1917">${p.label}</text>`;
+    svg += `<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="#78716C" font-family="var(--font-mono)">IQR ${(q3-q1).toFixed(1)}</text>`;
+    svg += `</g>`;
+  });
+  svg += `</svg>`;
+  const el = document.getElementById("chartBoxplot");
+  el.innerHTML = svg;
+  el.querySelectorAll("[data-boxtip]").forEach(n => {
+    const [lbl,mn,q1,med,q3,mx] = n.dataset.boxtip.split("|");
+    n.addEventListener("mousemove", e => showTip(e, `<strong>${lbl} 分位分布</strong><br>Max: ${mx} | Q3: ${q3}<br>Median: <strong>${med}</strong><br>Q1: ${q1} | Min: ${mn}`));
+    n.addEventListener("mouseleave", hideTip);
+  });
+}
+
+function heatColor(val) {
+  // 5.5 -> warm red/sand, 7.5 -> neutral cream, 9.6 -> deep teal/green
+  if (val >= 9.0) return "#1F7A65";
+  if (val >= 8.4) return "#3B947E";
+  if (val >= 7.8) return "#76B6A3";
+  if (val >= 7.2) return "#E6EFEA";
+  if (val >= 6.6) return "#FDE8C8";
+  return "#F2B8A2";
+}
+function heatTextColor(val) { return val >= 8.4 ? "#FFFFFF" : "#1C1917"; }
+
+function renderHeatmap() {
+  const ranked = [...GENERALS].sort((a,b) => b.total - a.total);
+  const cellW = 72, cellH = 32, padL = 104, padT = 56, padR = 64;
+  const W = padL + DIMS.length * cellW + padR;
+  const H = padT + ranked.length * cellH + 16;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:960px;height:auto;display:block">`;
+  // Pillar super headers
+  let idx = 0;
+  PILLARS.forEach(p => {
+    const x0 = padL + idx * cellW;
+    svg += `<rect x="${x0+2}" y="4" width="${cellW*3-4}" height="18" rx="4" fill="${p.color}" opacity="0.14"/>`;
+    svg += `<text x="${x0 + cellW*1.5}" y="16.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="${p.color}">${p.label}</text>`;
+    idx += 3;
+  });
+
+  DIMS.forEach((d, c) => {
+    svg += `<text x="${padL + c*cellW + cellW/2}" y="44" text-anchor="middle" font-size="10.5" font-weight="600" fill="#44403C">${d.label}</text>`;
+  });
+  svg += `<text x="${W - padR/2}" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1917">总分</text>`;
+
+  ranked.forEach((g, r) => {
+    const y = padT + r * cellH;
+    svg += `<text x="${padL-10}" y="${y+20}" text-anchor="end" font-size="12" font-weight="700" fill="#1C1917" font-family="var(--font-serif)">${g.name} <tspan font-size="10" fill="${FACTION_COLOR[g.faction]}" font-family="var(--font-sans)">${g.faction}</tspan></text>`;
+    DIMS.forEach((d, c) => {
+      const v = g.scores[d.key];
+      svg += `<g data-hm="${g.name}|${d.label}|${v.toFixed(1)}|${poolAvgDim(d.key).toFixed(1)}" style="cursor:pointer">
+        <rect x="${padL + c*cellW + 2}" y="${y+2}" width="${cellW-4}" height="${cellH-4}" rx="4" fill="${heatColor(v)}"/>
+        <text x="${padL + c*cellW + cellW/2}" y="${y+20}" text-anchor="middle" font-size="11" font-weight="600" fill="${heatTextColor(v)}" font-family="var(--font-mono)">${v.toFixed(1)}</text>
+      </g>`;
+    });
+    svg += `<text x="${W - padR/2}" y="${y+20}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1917" font-family="var(--font-mono)">${g.total.toFixed(1)}</text>`;
+  });
+  svg += `</svg>`;
+  const el = document.getElementById("chartHeatmap");
+  el.innerHTML = svg;
+  el.querySelectorAll("[data-hm]").forEach(n => {
+    const [gn, dn, v, av] = n.dataset.hm.split("|");
+    const delta = (parseFloat(v) - parseFloat(av)).toFixed(1);
+    n.addEventListener("mousemove", e => showTip(e, `<strong>${gn} · ${dn}</strong><br>得分: <span class="mono">${v}</span> / 10<br>全池均值: <span class="mono">${av}</span> (${delta >= 0 ? "+"+delta : delta})`));
+    n.addEventListener("mouseleave", hideTip);
+  });
+}
+
+function renderWordScatter() {
+  const W = 500, H = 300, padL = 46, padR = 24, padT = 22, padB = 42;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xs = GENERALS.map(g => g.wordCount), ys = GENERALS.map(g => g.scores.ease);
+  const xMin = 40, xMax = Math.max(...xs) + 25, yMin = 5.4, yMax = 9.6;
+  const sx = v => padL + ((v - xMin)/(xMax - xMin)) * plotW;
+  const sy = v => padT + (1 - (v - yMin)/(yMax - yMin)) * plotH;
+
+  // Linear regression
+  const xm = avg(xs), ym = avg(ys);
+  let num = 0, denX = 0, denY = 0;
+  for (let i=0;i<xs.length;i++) {
+    num += (xs[i]-xm)*(ys[i]-ym);
+    denX += (xs[i]-xm)**2;
+    denY += (ys[i]-ym)**2;
+  }
+  const slope = num / denX;
+  const intercept = ym - slope * xm;
+  const r = num / Math.sqrt(denX * denY);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [6,7,8,9].forEach(v => {
+    svg += `<line x1="${padL}" y1="${sy(v)}" x2="${padL+plotW}" y2="${sy(v)}" stroke="#ECE8DF" stroke-dasharray="3 3"/>`;
+    svg += `<text x="${padL-7}" y="${sy(v)+3}" text-anchor="end" font-size="10" fill="#78716C" font-family="var(--font-mono)">${v}</text>`;
+  });
+  [60,100,140,180,220].forEach(v => {
+    if (v <= xMax) svg += `<text x="${sx(v)}" y="${H-22}" text-anchor="middle" font-size="10" fill="#78716C" font-family="var(--font-mono)">${v}</text>`;
+  });
+  svg += `<line x1="${sx(xMin)}" y1="${sy(slope*xMin+intercept)}" x2="${sx(xMax)}" y2="${sy(slope*xMax+intercept)}" stroke="#B45309" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  svg += `<text x="${padL+plotW-6}" y="${padT+14}" text-anchor="end" font-size="11" font-weight="700" fill="#B45309" font-family="var(--font-mono)">Pearson r = ${r.toFixed(2)}</text>`;
+  svg += `<text x="${padL+plotW/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#44403C" font-weight="600">牌面技能字数 →</text>`;
+  svg += `<text x="14" y="${padT+plotH/2}" text-anchor="middle" font-size="11" fill="#44403C" font-weight="600" transform="rotate(-90 14 ${padT+plotH/2})">结算易读性 →</text>`;
+
+  GENERALS.forEach(g => {
+    const cx = sx(g.wordCount), cy = sy(g.scores.ease);
+    svg += `<g data-wtip="${g.name}|${g.wordCount}|${g.scores.ease}|${g.estSeconds}" style="cursor:pointer">
+      <circle cx="${cx}" cy="${cy}" r="6.5" fill="${FACTION_COLOR[g.faction]}" stroke="#fff" stroke-width="1.5"/>
+      <text x="${cx}" y="${cy-9}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1C1917">${g.name}</text>
+    </g>`;
+  });
+  svg += `</svg>`;
+  const el = document.getElementById("chartWordScatter");
+  el.innerHTML = svg;
+  el.querySelectorAll("[data-wtip]").forEach(n => {
+    const [gn, wc, ea, sec] = n.dataset.wtip.split("|");
+    n.addEventListener("mousemove", e => showTip(e, `<strong>${gn}</strong><br>技能字数: ${wc} 字<br>结算易读: ${ea} / 10<br>预计耗时: ${sec} 秒/回合`));
+    n.addEventListener("mouseleave", hideTip);
+  });
+}
+
+function renderDistribution() {
+  const tiers = ["S+", "S", "A", "B", "C"];
+  const tierColors = { "S+": "#1C1917", "S": "#2E5FA8", "A": "#1F7A65", "B": "#B45309", "C": "#78716C" };
+  const tCounts = tiers.map(t => ({ t, c: GENERALS.filter(g=>g.tier===t).length }));
+  const risks = [
+    { r: "低风险", c: GENERALS.filter(g=>g.risk==="低风险").length, col: "#15803D" },
+    { r: "中风险", c: GENERALS.filter(g=>g.risk==="中风险").length, col: "#D97706" },
+    { r: "高风险", c: GENERALS.filter(g=>g.risk==="高风险").length, col: "#B91C1C" }
+  ];
+
+  const W = 500, H = 300;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  // Left bar chart: Tiers
+  svg += `<text x="130" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1917">评级梯队分布</text>`;
+  const maxC = Math.max(1, ...tCounts.map(x=>x.c));
+  tCounts.forEach((x, i) => {
+    const bx = 26 + i * 44;
+    const bh = (x.c / maxC) * 165;
+    svg += `<rect x="${bx}" y="${225-bh}" width="30" height="${bh}" rx="4" fill="${tierColors[x.t]}"/>`;
+    svg += `<text x="${bx+15}" y="${219-bh}" text-anchor="middle" font-size="11" font-weight="700" fill="#1C1917" font-family="var(--font-mono)">${x.c}</text>`;
+    svg += `<text x="${bx+15}" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#44403C" font-family="var(--font-mono)">${x.t}</text>`;
+  });
+
+  // Right donut: Risk
+  svg += `<text x="380" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1C1917">平衡与规则风险占比</text>`;
+  const dcx = 380, dcy = 135, dr = 62, sw = 20;
+  const circ = 2 * Math.PI * dr;
+  let offset = 0;
+  risks.forEach(rk => {
+    const frac = rk.c / GENERALS.length;
+    const len = frac * circ;
+    svg += `<circle cx="${dcx}" cy="${dcy}" r="${dr}" fill="none" stroke="${rk.col}" stroke-width="${sw}"
+      stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${dcx} ${dcy})"/>`;
+    offset += len;
+  });
+  svg += `<text x="${dcx}" y="${dcy-2}" text-anchor="middle" font-size="22" font-weight="700" fill="#1C1917" font-family="var(--font-mono)">${GENERALS.length}</text>`;
+  svg += `<text x="${dcx}" y="${dcy+16}" text-anchor="middle" font-size="10.5" fill="#78716C">现役卡牌</text>`;
+
+  risks.forEach((rk, i) => {
+    const lx = 285 + i * 72;
+    svg += `<rect x="${lx}" y="232" width="10" height="10" rx="2" fill="${rk.col}"/>`;
+    svg += `<text x="${lx+14}" y="241" font-size="10.5" fill="#44403C">${rk.r} ${rk.c}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById("chartDistribution").innerHTML = svg;
+}
+
+// -------- TAB 2: GALLERY & INSPECTOR --------
+function renderGallery() {
+  let list = GENERALS.filter(g => {
+    if (STATE.galleryFaction !== "ALL" && g.faction !== STATE.galleryFaction) return false;
+    if (STATE.galleryRisk !== "ALL" && g.risk !== STATE.galleryRisk) return false;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    const k = STATE.gallerySort;
+    if (k === "id") return a.id.localeCompare(b.id);
+    if (k === "total") return b.total - a.total;
+    if (k === "power") return b.scores.avgPower - a.scores.avgPower;
+    if (k === "playability") return b.pillars.playability - a.pillars.playability;
+    if (k === "novelty") return b.scores.novelty - a.scores.novelty;
+    if (k === "wordCount") return b.wordCount - a.wordCount;
+    return 0;
+  });
+
+  document.getElementById("galleryCountPill").textContent = `显示 ${list.length} / ${GENERALS.length} 名武将`;
+  if (list.length && !list.find(g => g.id === STATE.selectedId)) STATE.selectedId = list[0].id;
+
+  const grid = document.getElementById("cardGrid");
+  grid.innerHTML = list.map(g => `
+    <div class="g-card ${g.id === STATE.selectedId ? 'selected' : ''}" data-id="${g.id}">
+      <div class="g-art">
+        <img src="${IMG_MAP[g.id]}" alt="${g.name}" loading="lazy"/>
+        <span class="g-rank-float">#${g.baseRank}</span>
+        <span class="g-score-float">${g.total.toFixed(1)}</span>
+      </div>
+      <div class="g-meta">
+        <div class="g-row1">
+          <span class="g-name">${g.name}</span>
+          <span class="f-badge" style="background:${FACTION_COLOR[g.faction]}">${g.faction} · ${g.hp}血</span>
+        </div>
+        <div class="g-sub">
+          <span>${g.title}</span>
+          <span class="tier-badge tier-${g.tier}">${g.tier}</span>
+        </div>
+        <div class="mini-bars">
+          <div class="mini-bar-bg" title="数值平衡 ${g.pillars.balance}"><div class="mini-bar-fill" style="width:${g.pillars.balance}%;background:#C2412D"></div></div>
+          <div class="mini-bar-bg" title="机制契合 ${g.pillars.mechanics}"><div class="mini-bar-fill" style="width:${g.pillars.mechanics}%;background:#2E5FA8"></div></div>
+          <div class="mini-bar-bg" title="线下可玩 ${g.pillars.playability}"><div class="mini-bar-fill" style="width:${g.pillars.playability}%;background:#1F7A65"></div></div>
+          <div class="mini-bar-bg" title="交互乐趣 ${g.pillars.interactivity}"><div class="mini-bar-fill" style="width:${g.pillars.interactivity}%;background:#B45309"></div></div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  grid.querySelectorAll(".g-card").forEach(c => {
+    c.addEventListener("click", () => {
+      STATE.selectedId = c.dataset.id;
+      grid.querySelectorAll(".g-card").forEach(x => x.classList.toggle("selected", x.dataset.id === STATE.selectedId));
+      renderInspector();
+    });
+  });
+
+  renderInspector();
+}
+
+function renderSingleRadar(g) {
+  const W = 400, H = 280, cx = 200, cy = 140, R = 96;
+  const pt = (i, val) => {
+    const ang = -Math.PI/2 + (Math.PI*2*i)/DIMS.length;
+    const rad = (val / 10) * R;
+    return [cx + Math.cos(ang)*rad, cy + Math.sin(ang)*rad];
+  };
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [4,6,8,10].forEach(lvl => {
+    const pts = DIMS.map((_,i) => pt(i, lvl).join(",")).join(" ");
+    svg += `<polygon points="${pts}" fill="none" stroke="#E4DFD4"/>`;
+  });
+  DIMS.forEach((d,i) => {
+    const [x,y] = pt(i, 10);
+    const [tx,ty] = pt(i, 11.9);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E4DFD4"/>`;
+    svg += `<text x="${tx}" y="${ty+3}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#44403C">${d.label}</text>`;
+  });
+  const avgPts = DIMS.map((d,i) => pt(i, poolAvgDim(d.key)).join(",")).join(" ");
+  svg += `<polygon points="${avgPts}" fill="none" stroke="#78716C" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+  const gPts = DIMS.map((d,i) => pt(i, g.scores[d.key]).join(",")).join(" ");
+  const col = FACTION_COLOR[g.faction];
+  svg += `<polygon points="${gPts}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="2.2"/>`;
+  DIMS.forEach((d,i) => {
+    const [x,y] = pt(i, g.scores[d.key]);
+    svg += `<circle cx="${x}" cy="${y}" r="3" fill="${col}"/>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderMiniTempo(g) {
+  const W = 400, H = 135, padL = 32, padR = 16, padT = 16, padB = 26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const sx = i => padL + (i / 5) * plotW;
+  const sy = v => padT + (1 - (v - 4.5) / 5.5) * plotH;
+  const col = FACTION_COLOR[g.faction];
+  const dLine = g.tempoCurve.map((v,i) => `${i===0?'M':'L'}${sx(i)},${sy(v)}`).join(" ");
+  const dArea = `${dLine} L${sx(5)},${padT+plotH} L${sx(0)},${padT+plotH} Z`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [5, 7, 9].forEach(v => {
+    svg += `<line x1="${padL}" y1="${sy(v)}" x2="${padL+plotW}" y2="${sy(v)}" stroke="#ECE8DF" stroke-dasharray="3 3"/>`;
+    svg += `<text x="${padL-6}" y="${sy(v)+3}" text-anchor="end" font-size="9" fill="#78716C" font-family="var(--font-mono)">${v}</text>`;
+  });
+  svg += `<path d="${dArea}" fill="${col}" fill-opacity="0.14"/>`;
+  svg += `<path d="${dLine}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+  g.tempoCurve.forEach((v,i) => {
+    svg += `<circle cx="${sx(i)}" cy="${sy(v)}" r="3.4" fill="${col}" stroke="#fff" stroke-width="1"/>`;
+    svg += `<text x="${sx(i)}" y="${sy(v)-7}" text-anchor="middle" font-size="9" font-weight="700" fill="#1C1917" font-family="var(--font-mono)">${v.toFixed(1)}</text>`;
+    svg += `<text x="${sx(i)}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="#78716C" font-family="var(--font-mono)">T${i+1}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderInspector() {
+  const g = getGen(STATE.selectedId);
+  const col = FACTION_COLOR[g.faction];
+  const pBars = PILLARS.map(p => {
+    const val = g.pillars[p.key];
+    const pct = percentile(val, GENERALS.map(x => x.pillars[p.key]));
+    return `
+      <div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px">
+          <span style="font-weight:600">${p.label}</span>
+          <span class="mono"><strong>${val.toFixed(1)}</strong> <span style="color:#78716C">(P${pct})</span></span>
+        </div>
+        <div style="height:6px;background:#EFECE4;border-radius:3px;overflow:hidden">
+          <div style="height:100%;width:${val}%;background:${p.color};border-radius:3px"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("inspectorPanel").innerHTML = `
+    <div class="ins-top">
+      <div class="ins-art" id="insZoomBtn" title="点击放大查看高清牌面">
+        <img src="${IMG_MAP[g.id]}" alt="${g.name}" />
+      </div>
+      <div>
+        <div class="ins-title-row">
+          <span class="ins-name">${g.name}</span>
+          <span class="f-badge" style="background:${col}">${g.faction}</span>
+          <span class="tier-badge tier-${g.tier}">${g.tier}</span>
+          <span class="risk-tag risk-${g.risk}">${g.risk}</span>
+        </div>
+        <div style="font-size:12px;color:#78716C;margin-top:3px">${g.title} · ${g.hp} 体力 · 编号 <span class="mono">${g.id}</span></div>
+        <div class="ins-score-big">
+          <span class="num" style="color:${col}">${g.total.toFixed(1)}</span>
+          <span style="font-size:11.5px;color:#78716C">综合分 / 排名 <strong class="mono">#${g.baseRank}</strong></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
+          ${g.tags.map(t => `<span style="font-size:10.5px;padding:1px 6px;background:#F5F2EB;border:1px solid #E4DFD4;border-radius:4px;color:#44403C">${t}</span>`).join("")}
+        </div>
+        <div style="font-size:11px;color:#78716C;font-style:italic;margin-top:7px">“${g.quote}”</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      ${g.skills.map(s => `
+        <div class="skill-box" style="--sk-c:${col}">
+          <div class="skill-head">
+            <span class="skill-name">【${s.name}】</span>
+            <span class="skill-type">${s.type}</span>
+          </div>
+          <div class="skill-text">${s.text}</div>
+        </div>
+      `).join("")}
+      <div style="margin-top:8px;padding:8px 10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;font-size:11.5px;color:#14532D">
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:2px">
+          <span>标的定位：${g.envTier}</span>
+          <span class="mono">常 ${g.cve.toFixed(1)} / 爆 ${g.cveBurst.toFixed(1)} CVE</span>
+        </div>
+        <div style="font-size:11px;color:#166534">${g.cveNote}</div>
+      </div>
+      <div style="font-size:11px;color:#78716C;display:flex;gap:14px" class="mono">
+        <span>技能字数: ${g.wordCount}</span>
+        <span>预计结算: ${g.estSeconds}s/回合</span>
+        <span>状态: ${g.status}</span>
+      </div>
+    </div>
+
+    <div style="border-top:1px dashed var(--line);padding-top:12px;margin-bottom:10px">
+      <div style="font-family:var(--font-serif);font-weight:700;font-size:13.5px;margin-bottom:6px">12维度评估雷达（虚线=全池均值）</div>
+      ${renderSingleRadar(g)}
+    </div>
+
+    <div style="border-top:1px dashed var(--line);padding-top:10px;margin-bottom:12px">
+      <div style="font-family:var(--font-serif);font-weight:700;font-size:13.5px;margin-bottom:8px">四大支柱与全池分位数</div>
+      ${pBars}
+    </div>
+
+    <div style="border-top:1px dashed var(--line);padding-top:10px;margin-bottom:12px">
+      <div style="font-family:var(--font-serif);font-weight:700;font-size:13.5px;margin-bottom:4px">T1–T6 轮次强度曲线</div>
+      ${renderMiniTempo(g)}
+    </div>
+
+    <div style="border-top:1px dashed var(--line);padding-top:10px">
+      <div style="font-family:var(--font-serif);font-weight:700;font-size:13.5px;margin-bottom:7px">规则体检与平衡补丁</div>
+      ${g.audit.map(a => `
+        <div class="audit-item">
+          <div style="font-size:12px;font-weight:700;margin-bottom:2px"><span class="audit-sev sev-${a.sev}">${a.sev}</span>${a.title}</div>
+          <div style="font-size:11.5px;color:#57534E">${a.desc}</div>
+        </div>
+      `).join("")}
+      <div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="font-family:var(--font-serif);font-weight:700;font-size:13.5px">牌面措辞 Diff 修订稿（红删 / 绿增）</div>
+          <button class="btn" id="btnCopyClean" style="padding:3px 9px;font-size:11px">复制修订文本</button>
+        </div>
+        ${g.diffs.map(d => `
+          <div class="diff-box">
+            <div style="font-size:11px;font-weight:700;color:#78716C;margin-bottom:2px">【${d.skill}】</div>
+            <div style="font-size:11.8px;line-height:1.6">${d.html}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="patch-box"><strong>推荐调整方案：</strong>${g.patch}</div>
+    </div>
+  `;
+
+  document.getElementById("insZoomBtn").addEventListener("click", () => openLightbox(IMG_MAP[g.id]));
+  const copyBtn = document.getElementById("btnCopyClean");
+  if (copyBtn) copyBtn.addEventListener("click", () => {
+    const txt = g.diffs.map(d => `【${d.skill}】${d.clean}`).join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => { copyBtn.textContent = "已复制 ✓"; setTimeout(() => copyBtn.textContent = "复制修订文本", 1500); }).catch(() => fallbackCopy(txt, copyBtn));
+    } else fallbackCopy(txt, copyBtn);
+  });
+}
+
+// Gallery filter handlers
+document.getElementById("factionFilters").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  STATE.galleryFaction = b.dataset.f;
+  document.querySelectorAll("#factionFilters .chip").forEach(x => x.classList.toggle("active", x === b));
+  renderGallery();
+});
+document.getElementById("riskFilter").addEventListener("change", e => { STATE.galleryRisk = e.target.value; renderGallery(); });
+document.getElementById("sortGallery").addEventListener("change", e => { STATE.gallerySort = e.target.value; renderGallery(); });
+
+// -------- TAB 3: HEAD TO HEAD PK --------
+function renderPk() {
+  const a = getGen(STATE.pkA), b = getGen(STATE.pkB);
+  const opts = (sel) => GENERALS.map(g => `<option value="${g.id}" ${g.id===sel?'selected':''}>${g.name} (${g.faction}·${g.total.toFixed(1)})</option>`).join("");
+
+  document.getElementById("pkBar").innerHTML = `
+    <div class="pk-side">
+      <img class="pk-thumb" src="${IMG_MAP[a.id]}" alt="${a.name}"/>
+      <div>
+        <div style="font-size:11px;color:#78716C;margin-bottom:3px">武将 A</div>
+        <select class="select" id="pkSelectA" style="font-weight:700">${opts(a.id)}</select>
+        <div class="mono" style="font-size:12px;margin-top:4px;color:${FACTION_COLOR[a.faction]}"><strong>${a.total.toFixed(1)}</strong> · ${a.tier} · #${a.baseRank}</div>
+      </div>
+    </div>
+    <div class="pk-vs">VS</div>
+    <div class="pk-side right">
+      <img class="pk-thumb" src="${IMG_MAP[b.id]}" alt="${b.name}"/>
+      <div>
+        <div style="font-size:11px;color:#78716C;margin-bottom:3px">武将 B</div>
+        <select class="select" id="pkSelectB" style="font-weight:700">${opts(b.id)}</select>
+        <div class="mono" style="font-size:12px;margin-top:4px;color:${FACTION_COLOR[b.faction]}"><strong>${b.total.toFixed(1)}</strong> · ${b.tier} · #${b.baseRank}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById("pkSelectA").addEventListener("change", e => { STATE.pkA = e.target.value; renderPk(); });
+  document.getElementById("pkSelectB").addEventListener("change", e => { STATE.pkB = e.target.value; renderPk(); });
+
+  // Butterfly chart
+  const W = 520, rowH = 26, padT = 18, padB = 12, mid = W/2, halfW = 165;
+  const H = padT + DIMS.length * rowH + padB;
+  const colA = "#2E5FA8", colB = "#C2412D";
+  let bSvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  bSvg += `<text x="${mid-90}" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="${colA}">${a.name}</text>`;
+  bSvg += `<text x="${mid+90}" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="${colB}">${b.name}</text>`;
+  DIMS.forEach((d, i) => {
+    const y = padT + i * rowH;
+    const va = a.scores[d.key], vb = b.scores[d.key];
+    const diff = (va - vb).toFixed(1);
+    const wa = (va / 10) * halfW, wb = (vb / 10) * halfW;
+    bSvg += `<rect x="${mid-56-wa}" y="${y+5}" width="${wa}" height="15" rx="2" fill="${colA}" opacity="${va>=vb?0.9:0.42}"/>`;
+    bSvg += `<rect x="${mid+56}" y="${y+5}" width="${wb}" height="15" rx="2" fill="${colB}" opacity="${vb>=va?0.9:0.42}"/>`;
+    bSvg += `<text x="${mid}" y="${y+16}" text-anchor="middle" font-size="10" font-weight="700" fill="#1C1917">${d.label}</text>`;
+    bSvg += `<text x="${mid-60-wa}" y="${y+16}" text-anchor="end" font-size="9.5" fill="#44403C" font-family="var(--font-mono)">${va.toFixed(1)}</text>`;
+    bSvg += `<text x="${mid+60+wb}" y="${y+16}" font-size="9.5" fill="#44403C" font-family="var(--font-mono)">${vb.toFixed(1)}</text>`;
+  });
+  bSvg += `</svg>`;
+  document.getElementById("chartButterfly").innerHTML = bSvg;
+
+  // Dual Radar
+  const RW = 480, RH = 340, cx = 240, cy = 165, R = 114;
+  const pt = (i, val) => {
+    const ang = -Math.PI/2 + (Math.PI*2*i)/DIMS.length;
+    return [cx + Math.cos(ang)*(val/10)*R, cy + Math.sin(ang)*(val/10)*R];
+  };
+  let rSvg = `<svg viewBox="0 0 ${RW} ${RH}" style="width:100%;height:auto;display:block">`;
+  [4,6,8,10].forEach(l => rSvg += `<polygon points="${DIMS.map((_,i)=>pt(i,l).join(",")).join(" ")}" fill="none" stroke="#E4DFD4"/>`);
+  DIMS.forEach((d,i) => {
+    const [x,y] = pt(i,10), [tx,ty] = pt(i,11.8);
+    rSvg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E4DFD4"/>`;
+    rSvg += `<text x="${tx}" y="${ty+3}" text-anchor="middle" font-size="9.5" fill="#44403C" font-weight="600">${d.label}</text>`;
+  });
+  rSvg += `<polygon points="${DIMS.map((d,i)=>pt(i, poolAvgDim(d.key)).join(",")).join(" ")}" fill="none" stroke="#78716C" stroke-dasharray="4 3"/>`;
+  rSvg += `<polygon points="${DIMS.map((d,i)=>pt(i, a.scores[d.key]).join(",")).join(" ")}" fill="${colA}" fill-opacity="0.18" stroke="${colA}" stroke-width="2.2"/>`;
+  rSvg += `<polygon points="${DIMS.map((d,i)=>pt(i, b.scores[d.key]).join(",")).join(" ")}" fill="${colB}" fill-opacity="0.18" stroke="${colB}" stroke-width="2.2"/>`;
+  rSvg += `<rect x="145" y="316" width="12" height="10" rx="2" fill="${colA}"/><text x="162" y="325" font-size="11" font-weight="700">${a.name}</text>`;
+  rSvg += `<rect x="260" y="316" width="12" height="10" rx="2" fill="${colB}"/><text x="277" y="325" font-size="11" font-weight="700">${b.name}</text>`;
+  rSvg += `</svg>`;
+  document.getElementById("chartDualRadar").innerHTML = rSvg;
+
+  // PK Tempo
+  const TW = 560, TH = 220, pL = 36, pR = 24, pT = 20, pB = 30;
+  const pw = TW - pL - pR, ph = TH - pT - pB;
+  const sx = i => pL + (i/5)*pw;
+  const sy = v => pT + (1 - (v-4.5)/5.5)*ph;
+  let tSvg = `<svg viewBox="0 0 ${TW} ${TH}" style="width:100%;height:auto;display:block">`;
+  [5,6,7,8,9,10].forEach(v => {
+    tSvg += `<line x1="${pL}" y1="${sy(v)}" x2="${pL+pw}" y2="${sy(v)}" stroke="#ECE8DF" stroke-dasharray="3 3"/>`;
+    tSvg += `<text x="${pL-7}" y="${sy(v)+3}" text-anchor="end" font-size="9.5" fill="#78716C" font-family="var(--font-mono)">${v}</text>`;
+  });
+  const pathA = a.tempoCurve.map((v,i)=>`${i===0?'M':'L'}${sx(i)},${sy(v)}`).join(" ");
+  const pathB = b.tempoCurve.map((v,i)=>`${i===0?'M':'L'}${sx(i)},${sy(v)}`).join(" ");
+  tSvg += `<path d="${pathA}" fill="none" stroke="${colA}" stroke-width="2.5"/>`;
+  tSvg += `<path d="${pathB}" fill="none" stroke="${colB}" stroke-width="2.5"/>`;
+  for (let i=0;i<6;i++) {
+    tSvg += `<circle cx="${sx(i)}" cy="${sy(a.tempoCurve[i])}" r="3.5" fill="${colA}" stroke="#fff"/>`;
+    tSvg += `<circle cx="${sx(i)}" cy="${sy(b.tempoCurve[i])}" r="3.5" fill="${colB}" stroke="#fff"/>`;
+    tSvg += `<text x="${sx(i)}" y="${TH-8}" text-anchor="middle" font-size="10.5" fill="#44403C" font-family="var(--font-mono)">T${i+1}</text>`;
+  }
+  tSvg += `</svg>`;
+  document.getElementById("chartPkTempo").innerHTML = tSvg;
+
+  // Summary
+  let winA = 0, winB = 0, tie = 0;
+  let maxEdgeA = { label: "-", diff: -99 }, maxEdgeB = { label: "-", diff: -99 };
+  DIMS.forEach(d => {
+    const df = a.scores[d.key] - b.scores[d.key];
+    if (df > 0.01) winA++;
+    else if (df < -0.01) winB++;
+    else tie++;
+    if (df > maxEdgeA.diff) maxEdgeA = { label: d.label, diff: df };
+    if (-df > maxEdgeB.diff) maxEdgeB = { label: d.label, diff: -df };
+  });
+  const diffTotal = a.total - b.total;
+  const winner = diffTotal >= 0 ? a : b;
+  document.getElementById("pkSummary").innerHTML = `
+    <div style="padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
+      <div style="font-size:11.5px;color:#78716C">综合量化领先方</div>
+      <div style="font-family:var(--font-serif);font-size:20px;font-weight:700;margin-top:2px">${winner.name} <span class="mono" style="font-size:15px;color:${winner.id===a.id?colA:colB}">(+${Math.abs(diffTotal).toFixed(1)} 分)</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;text-align:center">
+      <div style="padding:8px;background:#EFF6FF;border-radius:6px"><div class="mono" style="font-size:18px;font-weight:700;color:${colA}">${winA}</div><div style="font-size:10.5px;color:#1E40AF">${a.name} 胜出项</div></div>
+      <div style="padding:8px;background:#F5F5F4;border-radius:6px"><div class="mono" style="font-size:18px;font-weight:700">${tie}</div><div style="font-size:10.5px;color:#57534E">持平项</div></div>
+      <div style="padding:8px;background:#FEF2F2;border-radius:6px"><div class="mono" style="font-size:18px;font-weight:700;color:${colB}">${winB}</div><div style="font-size:10.5px;color:#991B1B">${b.name} 胜出项</div></div>
+    </div>
+    <div style="font-size:12px;color:#44403C;line-height:1.65">
+      • <strong>${a.name}</strong> 最大相对优势在 <strong>${maxEdgeA.label}</strong>（+${maxEdgeA.diff.toFixed(1)}）；字数 ${a.wordCount} 字，预计耗时 ${a.estSeconds}s。<br>
+      • <strong>${b.name}</strong> 最大相对优势在 <strong>${maxEdgeB.label}</strong>（+${maxEdgeB.diff.toFixed(1)}）；字数 ${b.wordCount} 字，预计耗时 ${b.estSeconds}s。<br>
+      • <strong>节奏差异：</strong>${a.name} 巅峰轮次在 <strong>T${a.tempoCurve.indexOf(Math.max(...a.tempoCurve))+1}</strong>，${b.name} 巅峰轮次在 <strong>T${b.tempoCurve.indexOf(Math.max(...b.tempoCurve))+1}</strong>。
+    </div>
+  `;
+}
+
+// -------- TAB 4: AUDIT TABLE --------
+function renderAudit() {
+  const q = (document.getElementById("auditSearch").value || "").trim().toLowerCase();
+  const sevF = document.getElementById("auditSevFilter").value;
+
+  const rows = GENERALS.filter(g => {
+    if (!q) return true;
+    const hay = [g.name, g.title, g.id, g.faction, ...g.tags, ...g.skills.map(s=>s.name+s.text)].join(" ").toLowerCase();
+    return hay.includes(q);
+  }).sort((a,b) => {
+    const c = STATE.auditCol;
+    const va = ["balance","mechanics","playability","interactivity"].includes(c) ? a.pillars[c] : a[c];
+    const vb = ["balance","mechanics","playability","interactivity"].includes(c) ? b.pillars[c] : b[c];
+    if (typeof va === "string") return va.localeCompare(vb) * STATE.auditDir;
+    return (va - vb) * STATE.auditDir;
+  });
+
+  document.getElementById("auditTableBody").innerHTML = rows.map(g => `
+    <tr>
+      <td class="mono">${g.baseRank}</td>
+      <td class="mono" style="color:#78716C">${g.id}</td>
+      <td><strong class="serif" style="font-size:13.5px;cursor:pointer;text-decoration:underline;text-decoration-color:#D0C9BA" data-jump="${g.id}">${g.name}</strong></td>
+      <td><span class="f-badge" style="background:${FACTION_COLOR[g.faction]}">${g.faction}</span></td>
+      <td class="mono">${g.hp}</td>
+      <td class="mono">${g.wordCount}</td>
+      <td class="mono" style="font-weight:700">${g.cve.toFixed(1)}</td>
+      <td class="mono" style="color:#B45309">${g.cveBurst.toFixed(1)}</td>
+      <td style="font-size:11px;white-space:nowrap">${g.envTier}</td>
+      <td class="mono">${g.estSeconds}</td>
+      <td class="mono">${g.pillars.balance.toFixed(1)}</td>
+      <td class="mono">${g.pillars.mechanics.toFixed(1)}</td>
+      <td class="mono">${g.pillars.playability.toFixed(1)}</td>
+      <td class="mono">${g.pillars.interactivity.toFixed(1)}</td>
+      <td class="mono" style="font-weight:700">${g.total.toFixed(1)}</td>
+      <td><span class="tier-badge tier-${g.tier}">${g.tier}</span></td>
+      <td><span class="risk-tag risk-${g.risk}">${g.risk}</span></td>
+    </tr>
+  `).join("");
+
+  document.querySelectorAll("[data-jump]").forEach(el => {
+    el.addEventListener("click", () => { STATE.selectedId = el.dataset.jump; switchTab("gallery"); });
+  });
+
+  let allIssues = [];
+  rows.forEach(g => g.audit.forEach(a => allIssues.push({ ...a, name: g.name, faction: g.faction, id: g.id })));
+  if (sevF !== "ALL") allIssues = allIssues.filter(x => x.sev === sevF);
+  document.getElementById("auditStatsPill").textContent = `共 ${allIssues.length} 条审计条目`;
+
+  const sevOrder = { "严重歧义": 0, "高风险平衡": 1, "术语规范": 2, "线下优化": 3 };
+  allIssues.sort((a,b) => (sevOrder[a.sev]??9) - (sevOrder[b.sev]??9));
+
+  document.getElementById("auditIssuesList").innerHTML = allIssues.map(x => `
+    <div class="audit-item" style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+      <div>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:2px">
+          <span class="audit-sev sev-${x.sev}">${x.sev}</span>
+          <span class="serif">${x.name}</span> · ${x.title}
+        </div>
+        <div style="font-size:11.8px;color:#57534E">${x.desc}</div>
+      </div>
+      <button class="btn" style="padding:3px 9px;font-size:11px;white-space:nowrap" data-jump2="${x.id}">看卡</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-jump2]").forEach(el => {
+    el.addEventListener("click", () => { STATE.selectedId = el.dataset.jump2; switchTab("gallery"); });
+  });
+}
+
+document.getElementById("auditSearch").addEventListener("input", renderAudit);
+document.getElementById("auditSevFilter").addEventListener("change", renderAudit);
+document.querySelectorAll("#auditTable thead th").forEach(th => {
+  th.addEventListener("click", () => {
+    const col = th.dataset.col;
+    if (STATE.auditCol === col) STATE.auditDir *= -1;
+    else { STATE.auditCol = col; STATE.auditDir = col === "baseRank" || col === "id" ? 1 : -1; }
+    renderAudit();
+  });
+});
+
+// Export CSV / JSON
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.getElementById("btnExportCsv").addEventListener("click", () => {
+  const header = ["排名","编号","武将","势力","体力","字数","CVE(常规)","CVE(爆发)","环境定位","预计耗时(s)","数值平衡","机制契合","线下可玩","交互乐趣","综合分","评级","风险"];
+  const lines = [header.join(",")].concat(GENERALS.sort((a,b)=>a.baseRank-b.baseRank).map(g =>
+    [g.baseRank,g.id,g.name,g.faction,g.hp,g.wordCount,g.cve,g.cveBurst,g.envTier,g.estSeconds,g.pillars.balance,g.pillars.mechanics,g.pillars.playability,g.pillars.interactivity,g.total,g.tier,g.risk].join(",")
+  ));
+  downloadBlob("\uFEFF" + lines.join("\n"), "sgs_diy_eval_15cards.csv", "text/csv;charset=utf-8");
+});
+document.getElementById("btnExportJson").addEventListener("click", () => {
+  downloadBlob(JSON.stringify(GENERALS, null, 2), "sgs_diy_eval_15cards.json", "application/json;charset=utf-8");
+});
+
+// -------- TAB 5: WEIGHTS LAB --------
+const PRESETS = {
+  default: { balance: 30, mechanics: 25, playability: 25, interactivity: 20 },
+  tabletop: { balance: 20, mechanics: 15, playability: 45, interactivity: 20 },
+  competitive: { balance: 50, mechanics: 15, playability: 15, interactivity: 20 },
+  creative: { balance: 15, mechanics: 50, playability: 10, interactivity: 25 }
+};
+
+function renderWeights() {
+  const sl = document.getElementById("weightSliders");
+  sl.innerHTML = PILLARS.map(p => `
+    <div class="weight-row">
+      <div class="weight-head">
+        <span style="color:${p.color}">● ${p.label}</span>
+        <span class="mono" id="wVal-${p.key}">${STATE.weights[p.key]}</span>
+      </div>
+      <input type="range" min="0" max="80" step="5" value="${STATE.weights[p.key]}" data-wkey="${p.key}" />
+    </div>
+  `).join("");
+  sl.querySelectorAll("input[type=range]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      STATE.weights[inp.dataset.wkey] = Number(inp.value);
+      document.getElementById("wVal-" + inp.dataset.wkey).textContent = inp.value;
+      updateLiveRank();
+    });
+  });
+  updateLiveRank();
+}
+
+function updateLiveRank() {
+  const sum = Object.values(STATE.weights).reduce((a,b)=>a+b, 0) || 1;
+  const nw = {};
+  PILLARS.forEach(p => nw[p.key] = STATE.weights[p.key] / sum);
+  document.getElementById("weightSummary").textContent =
+    PILLARS.map(p => `${p.label} ${(nw[p.key]*100).toFixed(1)}%`).join("  |  ");
+
+  const reRanked = GENERALS.map(g => {
+    const score = g.pillars.balance * nw.balance + g.pillars.mechanics * nw.mechanics +
+                  g.pillars.playability * nw.playability + g.pillars.interactivity * nw.interactivity;
+    return { g, score };
+  }).sort((a,b) => b.score - a.score);
+
+  const W = 680, rowH = 34, padL = 96, padR = 110, padT = 14, padB = 22;
+  const H = padT + reRanked.length * rowH + padB;
+  const plotW = W - padL - padR;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [50, 60, 70, 80, 90, 100].forEach(v => {
+    const x = padL + ((v-45)/55)*plotW;
+    svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#ECE8DF" stroke-dasharray="3 3"/>`;
+    svg += `<text x="${x}" y="${H-6}" text-anchor="middle" font-size="10" fill="#78716C" font-family="var(--font-mono)">${v}</text>`;
+  });
+  reRanked.forEach((it, i) => {
+    const newRank = i + 1;
+    const delta = it.g.baseRank - newRank;
+    const deltaTxt = delta > 0 ? `▲+${delta}` : (delta < 0 ? `▼${delta}` : "—");
+    const deltaCol = delta > 0 ? "#15803D" : (delta < 0 ? "#B91C1C" : "#A8A29E");
+    const y = padT + i * rowH;
+    const bw = Math.max(8, ((it.score-45)/55)*plotW);
+    svg += `<text x="${padL-8}" y="${y+21}" text-anchor="end" font-size="12" font-weight="700" fill="#1C1917" font-family="var(--font-serif)">#${newRank} ${it.g.name}</text>`;
+    svg += `<rect x="${padL}" y="${y+8}" width="${bw}" height="18" rx="3" fill="${FACTION_COLOR[it.g.faction]}" opacity="0.88"/>`;
+    svg += `<text x="${padL+bw+8}" y="${y+21}" font-size="11.5" font-weight="700" fill="#1C1917" font-family="var(--font-mono)">${it.score.toFixed(1)}</text>`;
+    svg += `<text x="${W-12}" y="${y+21}" text-anchor="end" font-size="11" font-weight="700" fill="${deltaCol}" font-family="var(--font-mono)">${deltaTxt}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById("chartLiveRank").innerHTML = svg;
+}
+
+document.querySelectorAll("[data-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-preset]").forEach(x => x.classList.toggle("active", x === btn));
+    STATE.weights = { ...PRESETS[btn.dataset.preset] };
+    renderWeights();
+  });
+});
+
+
+function fallbackCopy(txt, btn) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); btn.textContent = "已复制 ✓"; setTimeout(()=>btn.textContent="复制修订文本", 1500); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+// -------- TAB: CVE LAB --------
+STATE.cveGenId = "wzry-044";
+const CVE_PARTS = {};
+GENERALS.forEach(g => CVE_PARTS[g.id] = { ...g.cveParts });
+
+const CVE_META = [
+  { key: "draw", label: "过牌/得牌", color: "#2E5FA8", sign: 1, max: 3.0 },
+  { key: "slash", label: "额外杀/多指", color: "#1F7A65", sign: 1, max: 3.5 },
+  { key: "survive", label: "护盾/回血", color: "#0D9488", sign: 1, max: 3.5 },
+  { key: "ctrl", label: "控场/翻面/无懈", color: "#6D4596", sign: 1, max: 3.5 },
+  { key: "dmg", label: "增伤/直伤", color: "#C2412D", sign: 1, max: 3.5 },
+  { key: "cost", label: "发动代价/门槛", color: "#78716C", sign: -1, max: 2.5 }
+];
+
+function calcPartCve(parts) {
+  return parts.draw + parts.slash + parts.survive + parts.ctrl + parts.dmg - parts.cost;
+}
+
+function renderCveLab() {
+  const sel = document.getElementById("cveSelect");
+  if (!sel.options.length) {
+    sel.innerHTML = GENERALS.map(g => `<option value="${g.id}">${g.name} (${g.faction}·${g.hp}血)</option>`).join("");
+    sel.addEventListener("change", e => { STATE.cveGenId = e.target.value; renderCveLab(); });
+    document.getElementById("btnCveResetOne").addEventListener("click", () => {
+      const g = getGen(STATE.cveGenId);
+      CVE_PARTS[g.id] = { ...g.cveParts };
+      renderCveLab();
+    });
+    document.getElementById("btnCveResetAll").addEventListener("click", () => {
+      GENERALS.forEach(g => CVE_PARTS[g.id] = { ...g.cveParts });
+      renderCveLab();
+    });
+  }
+  sel.value = STATE.cveGenId;
+  const g = getGen(STATE.cveGenId);
+  const parts = CVE_PARTS[g.id];
+
+  document.getElementById("cvePresetRow").innerHTML = g.whatIfs.map((w, idx) =>
+    `<button class="whatif-btn" data-wi="${idx}">${w.label}</button>`
+  ).join("");
+  document.querySelectorAll("[data-wi]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const d = g.whatIfs[Number(btn.dataset.wi)].delta;
+      Object.keys(d).forEach(k => parts[k] = Math.max(0, Math.min(3.5, Number((parts[k] + d[k]).toFixed(1)))));
+      renderCveLab();
+    });
+  });
+
+  document.getElementById("cveSliders").innerHTML = CVE_META.map(m => `
+    <div class="weight-row" style="margin-bottom:11px">
+      <div class="weight-head" style="font-size:12px">
+        <span style="color:${m.color}">${m.sign > 0 ? '+' : '−'} ${m.label}</span>
+        <span class="mono" id="cveVal-${m.key}">${parts[m.key].toFixed(1)}</span>
+      </div>
+      <input type="range" min="0" max="${m.max}" step="0.1" value="${parts[m.key]}" data-ckey="${m.key}" />
+    </div>
+  `).join("");
+  document.querySelectorAll("[data-ckey]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      parts[inp.dataset.ckey] = Number(inp.value);
+      document.getElementById("cveVal-" + inp.dataset.ckey).textContent = Number(inp.value).toFixed(1);
+      updateCveWaterfall();
+    });
+  });
+  updateCveWaterfall();
+}
+
+function updateCveWaterfall() {
+  const g = getGen(STATE.cveGenId);
+  const parts = CVE_PARTS[g.id];
+  const base = calcPartCve(g.cveParts);
+  const cur = calcPartCve(parts);
+  const diff = cur - base;
+  const env = cur >= 3.4 ? "超模预警区" : cur >= 2.8 ? "现代精品区" : cur >= 1.8 ? "界限突破区" : "偏弱低于标线";
+  document.getElementById("cveStatusPill").textContent = `当前 ${cur.toFixed(1)} CVE (${diff>=0?'+':''}${diff.toFixed(1)} vs 原案) · ${env}`;
+
+  const W = 680, H = 310, padL = 44, padR = 26, padT = 26, padB = 46;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const yMax = Math.max(5.5, cur + 1.0, parts.draw+parts.slash+parts.survive+parts.ctrl+parts.dmg + 0.6);
+  const sy = v => padT + (1 - v / yMax) * ph;
+
+  // Build waterfall steps
+  const steps = [];
+  let running = 0;
+  CVE_META.forEach(m => {
+    const val = parts[m.key] * m.sign;
+    const start = running;
+    running += val;
+    steps.push({ label: m.label.slice(0,4), start, end: running, val, color: m.color });
+  });
+  steps.push({ label: "净值CVE", start: 0, end: cur, val: cur, color: "#1C1917", isTotal: true });
+
+  const colW = pw / steps.length;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [1,2,3,4,5].forEach(v => {
+    if (v <= yMax) {
+      svg += `<line x1="${padL}" y1="${sy(v)}" x2="${padL+pw}" y2="${sy(v)}" stroke="#ECE8DF" stroke-dasharray="3 3"/>`;
+      svg += `<text x="${padL-6}" y="${sy(v)+3}" text-anchor="end" font-size="9.5" fill="#78716C" font-family="var(--font-mono)">${v.toFixed(1)}</text>`;
+    }
+  });
+  // Benchmark dashed lines
+  BENCHMARKS.forEach(bm => {
+    if (bm.val <= yMax) {
+      svg += `<line x1="${padL}" y1="${sy(bm.val)}" x2="${padL+pw}" y2="${sy(bm.val)}" stroke="${bm.color}" stroke-width="1" stroke-dasharray="4 3" opacity="0.65"/>`;
+      svg += `<text x="${padL+pw-2}" y="${sy(bm.val)-3}" text-anchor="end" font-size="9" font-weight="700" fill="${bm.color}">${bm.name} ${bm.val}</text>`;
+    }
+  });
+
+  steps.forEach((s, i) => {
+    const cx = padL + i * colW + colW/2;
+    const bw = Math.min(46, colW - 14);
+    const topV = Math.max(s.start, s.end), botV = Math.min(s.start, s.end);
+    const y = sy(topV), h = Math.max(2, sy(botV) - sy(topV));
+    svg += `<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${s.color}" opacity="${s.isTotal?0.95:0.84}"/>`;
+    const txt = s.isTotal ? s.val.toFixed(1) : (s.val >= 0 ? "+"+s.val.toFixed(1) : s.val.toFixed(1));
+    svg += `<text x="${cx}" y="${y-5}" text-anchor="middle" font-size="10" font-weight="700" fill="#1C1917" font-family="var(--font-mono)">${txt}</text>`;
+    svg += `<text x="${cx}" y="${H-22}" text-anchor="middle" font-size="10" font-weight="600" fill="#44403C">${s.label}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById("chartCveWaterfall").innerHTML = svg;
+
+  document.getElementById("cveAnchorStrip").innerHTML = BENCHMARKS.map(bm => {
+    const d = cur - bm.val;
+    return `<div style="padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;text-align:center">
+      <div style="font-size:10.5px;color:${bm.color};font-weight:700">${bm.name} (${bm.val})</div>
+      <div class="mono" style="font-size:14px;font-weight:700;color:${d>=0?'#15803D':'#78716C'}">${d>=0?'+':''}${d.toFixed(1)}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("cveFormulaBox").innerHTML =
+    `<strong>当前试算算式：</strong><span class="mono">${parts.draw.toFixed(1)} + ${parts.slash.toFixed(1)} + ${parts.survive.toFixed(1)} + ${parts.ctrl.toFixed(1)} + ${parts.dmg.toFixed(1)} − ${parts.cost.toFixed(1)} = <strong>${cur.toFixed(1)} CVE</strong></span><br><span style="color:#78716C">原案参考：${g.cveNote}</span>`;
+}
+
+// -------- TAB: SYNERGY & CONFLICT MATRIX --------
+// Score codes: 2=强协同, 1=良性互动, 0=中性, -1=克制/摩擦, -2=规则冲突/结算注意
+const SYN_NOTES = {
+  "wzry-043|wzry-049": { t: 2, title: "强协同 · 延时抬血绝配霸王", desc: "项羽开大【霸王】后空城残血，孙膑【时波】在受伤回合结束稳定补1牌+回1血，直接拉高项羽生存与反杀稳定性。" },
+  "wzry-043|wzry-039": { t: 2, title: "强协同 · 双延时急救体系", desc: "孙膑【时波】+ 蔡文姬【忘忧】桃形成双重保命防线，【爆弹】与【胡笳】均能逼迫对手交牌掉血。" },
+  "wzry-043|wzry-047": { t: -2, title: "规则冲突 · 【爆弹】触发【磁力】反伤", desc: "孙膑【爆弹】造成的是“你造成的1点伤害”，若在有“塔”角色身上爆炸，对方可弃2手牌令孙膑失去1点体力（3血脆皮需防）。" },
+  "wzry-043|wzry-020": { t: -1, title: "克制/博弈 · 花色封锁卡蓄力", desc: "关羽【一骑】依赖连续出牌递增点数，挂上【爆弹】后容易被迫在“断蓄力”与“吃1伤”间二选一。" },
+  "wzry-043|wzry-033": { t: -1, title: "克制/博弈 · 压制露娜连杀节奏", desc: "露娜【新月】连续出【杀】易撞上【爆弹】花色吃伤，限制其爆发回合发挥。" },
+  "wzry-043|wzry-017": { t: 1, title: "良性互动 · 【见影】可挡【爆弹】吗？", desc: "【爆弹】不是“其他角色使用的牌”而是技能延迟伤害，因此界·镜的【见影】**无法**抵消【爆弹】爆炸伤害！但可令挂牌外的单体锦囊无效。" },
+  "wzry-046|wzry-044": { t: 2, title: "强协同 · 无限射程左轮扫射", desc: "大乔【漩涡】将自身攻击范围共享给马可波罗，补齐马可波罗没武器时的距离短板，配合【左轮】+【狂热】可直接全屏扫射。" },
+  "wzry-046|wzry-045": { t: 2, title: "强协同 · 射程联动翻倍", desc: "后羿叠出高额“日”标记攻击范围后，若大乔用【漩涡】双向/给队友挂“潮”，或大乔挂武器扩大射程，均会大幅提升全场压制力。" },
+  "wzry-046|wzry-033": { t: -2, title: "规则注意 · 影响【弦月】判定", desc: "露娜【弦月】要求目标在“攻击范围外”。若露娜拿了大乔的“潮”并获得额外攻击范围，会导致原本可挂标的远距角色落入射程内，反而断了转换条件！" },
+  "wzry-046|wzry-039": { t: 1, title: "良性互动 · 防御距与控场配合", desc: "大乔给脆皮 3 血蔡文姬挂“潮”实现距离+1保护，蔡文姬【胡笳】链式压制也能稳定保护团队。" },
+  "wzry-039|wzry-044": { t: 2, title: "强协同 · 【胡笳】直喂装备", desc: "蔡文姬发动【胡笳】时，对手为保血常选择“交出一张装备牌”，蔡文姬拿到装备后恰好满足自身【忘忧】+1目标，若池内有配合甚至形成装备流转。" },
+  "wzry-039|wzry-049": { t: 2, title: "强协同 · 忘忧桃救命兜底", desc: "项羽开大【霸王】后空城残血，蔡文姬的“忘忧”标记可帮项羽在结算后稳定拉回血线，避免刚开完大被补刀带走。" },
+  "wzry-039|wzry-047": { t: -2, title: "规则冲突 · 流失体力绕过【磁力】", desc: "蔡文姬【胡笳】选项②为“失去1点体力”，不是“受到伤害”，因此**不会**触发刘禅【磁力】的“受到伤害后弃2伤1”反伤！线下极易误判。" },
+  "wzry-049|wzry-047": { t: -2, title: "规则冲突 · 全屏2伤连环触发反伤", desc: "项羽下回合开始对攻击范围内所有角色各造成2点伤害，会逐一触发有“塔”角色的【磁力】反伤（弃2令项羽失去1体力）。因为项羽【霸王】刚在“回合开始时”结束锁血状态，**流失体力会直接打死项羽**！必须明确结算顺序。" },
+  "wzry-049|wzry-048": { t: -2, title: "规则注意 · 锁血 vs 护盾结算顺序", desc: "项羽【霸王】写明“防止会令你进入濒死状态的伤害”，而张飞给项羽套了护盾后，若受到伤害是先扣护盾还是先触发防止濒死？官方常规先扣护盾再判断濒死。" },
+  "wzry-049|wzry-014": { t: -2, title: "规则注意 · 护盾与【霸王】扣置牌", desc: "嫦娥与项羽同理：护盾抵伤与“防止进入濒死”并存；且嫦娥多目标【月芒】杀进入弃牌堆后会变成“霸王”标记。" },
+  "wzry-048|wzry-014": { t: 2, title: "强协同 · 双护盾叠甲铁桶", desc: "张飞【守护】直接给嫦娥+1护盾，帮嫦娥无痛绕过“弃牌阶段攒盾”的慢热期，使嫦娥次轮直接开启【月芒】多目标扫射！" },
+  "wzry-044|wzry-047": { t: -2, title: "强协同/高危 · 狂热多杀连环拆塔", desc: "马可波罗满装备多刀叠加【狂热】多目标，可一回合把场上多个“塔”全部点掉；刘禅若为友方，配合反伤威慑极强；若为敌方，马可波罗也能凭高额杀次逼迫对方交牌。" },
+  "wzry-045|wzry-020": { t: -1, title: "克制/博弈 · 红牌无懈与判定翻面", desc: "关羽每轮可转红牌【无懈】，虽防不住后羿直接判定翻面，但能反制队友被兵/乐后的联动；同时后羿无消耗【灼日】非常克制依赖出牌堆叠蓄力点的关羽。" },
+  "wzry-033|wzry-045": { t: -1, title: "克制/博弈 · 射程与断大博弈", desc: "露娜【新月】怕被【闪】断大，后羿攻击范围极长但 3 血防脆弱；露娜一旦贴脸赤月挂标可直接威胁后羿。" },
+  "wzry-020|wzry-048": { t: 1, title: "良性互动 · 双蓄力节奏互补", desc: "张飞保人供盾，关羽负责红无懈护航与高点爆发，两人均为 4 血稳健前排，线下配合体验非常流畅。" },
+  "wzry-017|wzry-046": { t: 1, title: "良性互动 · 手牌库外双向暂存", desc: "界·镜用“镜像”控制手牌数量与质量，配合大乔“潮”的防御+1和暂存机制，可有效缓解界·镜 3 血脆皮问题。" },
+  "wzry-017|wzry-044": { t: -1, title: "强度落差 · 同样吃装备/牌序", desc: "马可波罗对装备区有强正反馈，而界·镜【铸镜】无摸牌端支持，两人同场时节奏与存在感差距明显。" },
+  "wzry-033|wzry-020": { t: 1, title: "良性互动 · 刺战双核联动", desc: "关羽【当千】红牌无懈可保护露娜关键轮次不被乐不思蜀，露娜多频出【杀】与关羽点杀形成双威胁。" },
+  "wzry-048|wzry-047": { t: 1, title: "良性互动 · 护盾配反伤威慑", desc: "张飞的护盾保护能帮刘禅及有“塔”队友硬吃第一轮爆发，强化【磁力】的威慑效果。" },
+  "wzry-045|wzry-039": { t: -1, title: "克制/博弈 · 翻面压制辅助启动", desc: "后羿【灼日】一旦翻面 3 血蔡文姬，直接卡死其【胡笳】与【忘忧】准备阶段发动窗口。" },
+  "wzry-029|wzry-049": { t: -2, title: "规则冲突 · 【纱缚】封锁 vs 【霸王】AOE", desc: "项羽【霸王】2点伤害在回合开始时结算（不在出牌阶段）；且西施【心无】为失去体力，可绕过项羽锁血！但若西施迫使敌方集火项羽，反而帮项羽叠满“霸王”标记。" },
+  "wzry-029|wzry-043": { t: 2, title: "强协同 · 【时波】护航【心无】1血线", desc: "西施发动【心无】自残控 1 血等成功时最怕被补刀，孙膑【时波】在受伤回合结束稳定补1牌+回1血，配合【纱缚】控场极难突破。" },
+  "wzry-029|wzry-039": { t: 2, title: "强协同 · 【忘忧】桃兜底使命技", desc: "蔡文姬的【忘忧】桃与回复能稳住西施【心无】低血线；一旦成功跳过弃牌阶段，西施囤积的大手牌还能与【胡笳】形成强压制。" },
+  "wzry-029|wzry-047": { t: -2, title: "规则冲突 · 流失体力不触发【磁力】", desc: "西施【心无】是失去体力而非受到伤害，不会触发“塔”的【磁力】反伤；但若【纱缚】逼刘禅攻击有“塔”的队友，反伤归属极易结算混淆。" },
+  "wzry-029|wzry-017": { t: -1, title: "克制/博弈 · 【见影】挡不住拼点锁目标", desc: "界·镜【见影】只防“其他角色使用牌的唯一目标”，**无法**抵消西施【纱缚】的技能拼点与全阶段目标封锁。" },
+  "wzry-029|wzry-045": { t: -1, title: "克制/博弈 · 翻面卡死【心无】准备阶段", desc: "西施压至1血等待准备阶段触发【心无】成功时，一旦被后羿【灼日】判定翻面，不仅跳过关键回合，还暴露在集火风险下。" },
+  "wzry-029|wzry-010": { t: -2, title: "规则冲突 · 【纱缚】封锁 vs 【比翼】加目标", desc: "干将莫邪在被西施【纱缚】锁定期间发动【比翼】额外指定目标时，必须明确**不得违反**【纱缚】“只能选择其自身或该角色”的限制！" },
+  "wzry-010|wzry-044": { t: 2, title: "强协同 · 双倍【无中】加速满装爆发", desc: "干将莫邪【比翼】给队友马可波罗双目标【无中生有】或双【顺手牵羊】，大幅加快马可波罗凑满装备开【狂热】清场的速度。" },
+  "wzry-010|wzry-049": { t: -2, title: "规则冲突 · 【护主】全额防【霸王】2点直伤", desc: "项羽蓄力一轮打出的全屏2点直伤会被干将莫邪【护主】单次直接防止（弃1装备废栏位或失1技能），爆发收益落差极大。" },
+  "wzry-010|wzry-045": { t: -2, title: "规则注意 · 双废除武器栏机制差异", desc: "干将莫邪【雌雄】强调“武器栏未被废除且为空”；与后羿不同，干将一旦选【护主】①废除武器栏，将永久关闭虚拟【雌雄双股剑】。" },
+  "wzry-010|wzry-017": { t: -1, title: "克制/博弈 · 【比翼】双目标直破【见影】", desc: "界·镜【见影】仅限“成为牌的**唯一目标**”，干将莫邪发动【比翼】多指1名目标，即可直接令【见影】无法触发！" },
+  "wzry-010|wzry-046": { t: 1, title: "良性互动 · 射程共享与双锦囊互补", desc: "大乔【漩涡】能补足干将莫邪失去【雌雄】后的射程短板；干将双目标【无中】也可为大乔提供充足“潮”牌储备。" },
+  "wzry-010|wzry-003": { t: 1, title: "良性互动 · 全员异性与“风”距离博弈", desc: "干将莫邪对小乔出【杀】必触发【雌雄双股剑】，但小乔叠出2枚“风”后，干将基础攻击范围2会够不到小乔。" },
+  "wzry-003|wzry-048": { t: -2, title: "规则注意 · 护盾抵伤不触发【微笑】", desc: "张飞【守护】给予护盾值；按常规规则护盾优先防止/抵消伤害，未造成体力伤害时**不会**触发小乔【微笑】获得“风”标记，线下易误判。" },
+  "wzry-003|wzry-045": { t: -1, title: "克制/博弈 · 长射程无视“风”距离防线", desc: "小乔核心防御依赖“风”的防御距离+1~2，而后羿【余晖】攻击范围动辄4~6，可完全无视小乔的拉距效果。" },
+  "wzry-003|wzry-033": { t: -1, title: "克制/博弈 · 距离+X反促【弦月】挂标", desc: "小乔叠起“风”增加距离后，容易正好落入露娜【弦月】“攻击范围外”的条件，反手被露娜【新月】无距追杀。" },
+  "wzry-003|wzry-014": { t: 1, title: "良性互动 · 探【闪】拉扯与防线互补", desc: "小乔【绽放】红牌回弹持续探【闪】压制血线，嫦娥护盾稳住中后期；注意小乔2枚“风”也可能卡住嫦娥【月芒】射程。" },
+};
+
+function getSyn(id1, id2) {
+  if (id1 === id2) return null;
+  return SYN_NOTES[id1+"|"+id2] || SYN_NOTES[id2+"|"+id1] || { t: 0, title: "常规对局关系", desc: "两张卡牌技能之间无特殊强耦合、无限循环或直接结算冲突，按常规三国杀规则处理即可。" };
+}
+
+STATE.synPair = ["wzry-049", "wzry-047"];
+
+function renderSynergy() {
+  const synColors = { "2": "#15803D", "1": "#60A5FA", "0": "#EFECE4", "-1": "#F59E0B", "-2": "#B91C1C" };
+  const synLabels = { "2": "强协", "1": "良性", "0": "—", "-1": "克制", "-2": "冲突!" };
+
+  let cntStrong = 0, cntConflict = 0, cntCounter = 0;
+  Object.values(SYN_NOTES).forEach(v => {
+    if (v.t === 2) cntStrong++;
+    if (v.t === -2) cntConflict++;
+    if (v.t === -1) cntCounter++;
+  });
+
+  document.getElementById("synKpiGrid").innerHTML = [
+    { label: "两两扫描总对数", val: GENERALS.length * (GENERALS.length - 1) / 2, sub: `C(${GENERALS.length},2) 全池覆盖`, c: "#1C1917" },
+    { label: "规则冲突/结算注意", val: cntConflict, sub: "建议印卡前统一优先级", c: "#B91C1C" },
+    { label: "极强协同组合", val: cntStrong, sub: "大乔/张飞/蔡文姬/西施为核心", c: "#15803D" },
+    { label: "显性克制关系", val: cntCounter, sub: "含射程/翻面/无懈博弈", c: "#B45309" }
+  ].map(it => `<div class="kpi" style="--kpi-c:${it.c}"><div class="kpi-label">${it.label}</div><div class="kpi-val">${it.val}</div><div class="kpi-sub">${it.sub}</div></div>`).join("");
+
+  const n = GENERALS.length, cell = 44, padL = 70, padT = 62;
+  const W = padL + n * cell + 16, H = padT + n * cell + 16;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:540px;height:auto;display:block">`;
+  GENERALS.forEach((g, i) => {
+    svg += `<text x="${padL+i*cell+cell/2}" y="${padT-8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1917">${g.name.slice(0,2)}</text>`;
+    svg += `<text x="${padL-8}" y="${padT+i*cell+cell/2+4}" text-anchor="end" font-size="10.5" font-weight="700" fill="#1C1917">${g.name}</text>`;
+  });
+  for (let r=0;r<n;r++) {
+    for (let c=0;c<n;c++) {
+      const g1 = GENERALS[r], g2 = GENERALS[c];
+      const x = padL + c*cell + 2, y = padT + r*cell + 2;
+      if (r === c) {
+        svg += `<rect x="${x}" y="${y}" width="${cell-4}" height="${cell-4}" rx="4" fill="#E4DFD4"/>`;
+        svg += `<text x="${x+(cell-4)/2}" y="${y+(cell-4)/2+3}" text-anchor="middle" font-size="10" fill="#78716C">—</text>`;
+      } else {
+        const s = getSyn(g1.id, g2.id);
+        const tc = (s.t === 2 || s.t === -2) ? "#FFFFFF" : "#1C1917";
+        svg += `<g class="syn-cell" data-pair="${g1.id}|${g2.id}">
+          <rect x="${x}" y="${y}" width="${cell-4}" height="${cell-4}" rx="4" fill="${synColors[String(s.t)]}"/>
+          <text x="${x+(cell-4)/2}" y="${y+(cell-4)/2+4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${tc}">${synLabels[String(s.t)]}</text>
+        </g>`;
+      }
+    }
+  }
+  svg += `</svg>`;
+  const el = document.getElementById("chartSynMatrix");
+  el.innerHTML = svg;
+  el.querySelectorAll(".syn-cell").forEach(node => {
+    node.addEventListener("click", () => {
+      STATE.synPair = node.dataset.pair.split("|");
+      renderSynDetail();
+    });
+  });
+
+  renderSynDetail();
+
+  // Highlights list
+  const entries = Object.entries(SYN_NOTES).sort((a,b) => {
+    const order = { "-2": 0, "2": 1, "-1": 2, "1": 3 };
+    return (order[String(a[1].t)]??9) - (order[String(b[1].t)]??9);
+  });
+  document.getElementById("synHighlights").innerHTML = entries.map(([k, v]) => {
+    const [i1, i2] = k.split("|");
+    const g1 = getGen(i1), g2 = getGen(i2);
+    const col = v.t === -2 ? "#B91C1C" : v.t === 2 ? "#15803D" : v.t === -1 ? "#B45309" : "#2E5FA8";
+    return `<div class="audit-item" style="cursor:pointer;border-left:3px solid ${col}" data-hp="${k}">
+      <div style="font-size:12px;font-weight:700"><span class="serif">${g1.name}</span> × <span class="serif">${g2.name}</span> · <span style="color:${col}">${v.title}</span></div>
+      <div style="font-size:11.2px;color:#57534E;margin-top:2px">${v.desc}</div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("[data-hp]").forEach(el => {
+    el.addEventListener("click", () => { STATE.synPair = el.dataset.hp.split("|"); renderSynDetail(); window.scrollTo({top: 0, behavior: "smooth"}); });
+  });
+}
+
+function renderSynDetail() {
+  const [i1, i2] = STATE.synPair;
+  const g1 = getGen(i1), g2 = getGen(i2);
+  const s = getSyn(i1, i2);
+  const col = s.t === -2 ? "#B91C1C" : s.t === 2 ? "#15803D" : s.t === -1 ? "#B45309" : s.t === 1 ? "#2E5FA8" : "#78716C";
+  document.getElementById("synDetailBox").innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px">
+      <div style="text-align:center"><img src="${IMG_MAP[g1.id]}" style="width:74px;height:106px;object-fit:cover;border-radius:6px;border:1px solid var(--line)"/><div class="serif" style="font-weight:700;margin-top:4px">${g1.name}</div></div>
+      <div style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:${col}">×</div>
+      <div style="text-align:center"><img src="${IMG_MAP[g2.id]}" style="width:74px;height:106px;object-fit:cover;border-radius:6px;border:1px solid var(--line)"/><div class="serif" style="font-weight:700;margin-top:4px">${g2.name}</div></div>
+    </div>
+    <div style="padding:11px;border-radius:8px;background:var(--bg);border:1px solid var(--line);border-left:4px solid ${col}">
+      <div style="font-weight:700;font-size:13px;color:${col};margin-bottom:4px">${s.title}</div>
+      <div style="font-size:12.2px;color:#44403C;line-height:1.6">${s.desc}</div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:center">
+      <button class="btn" id="synPkJump">转到双卡 PK</button>
+    </div>
+  `;
+  document.getElementById("synPkJump").addEventListener("click", () => {
+    STATE.pkA = i1; STATE.pkB = i2; switchTab("pk");
+  });
+}
+
+
+// -------- ONE-CLICK UPDATE / SYNC CENTER --------
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function rerenderActive() {
+  if (STATE.activeTab === "overview") renderOverview();
+  if (STATE.activeTab === "gallery") renderGallery();
+  if (STATE.activeTab === "pk") renderPk();
+  if (STATE.activeTab === "audit") renderAudit();
+  if (STATE.activeTab === "cvelab") renderCveLab();
+  if (STATE.activeTab === "synergy") renderSynergy();
+  if (STATE.activeTab === "weights") renderWeights();
+}
+
+function openSyncModal() { document.getElementById("syncModal").classList.add("open"); }
+function closeSyncModal() { document.getElementById("syncModal").classList.remove("open"); }
+document.getElementById("btnOpenSync")?.addEventListener("click", openSyncModal);
+document.getElementById("btnCloseSync")?.addEventListener("click", closeSyncModal);
+document.getElementById("syncModal")?.addEventListener("click", e => { if (e.target.id === "syncModal") closeSyncModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSyncModal(); });
+
+// Lightweight IndexedDB helper for caching user-synced local images
+function openCardDB() {
+  return new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open("SgsEvalCardCache_v1", 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore("images"); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (err) { reject(err); }
+  });
+}
+async function saveCachedImg(id, dataUrl) {
+  try {
+    const db = await openCardDB();
+    const tx = db.transaction("images", "readwrite");
+    tx.objectStore("images").put(dataUrl, id);
+  } catch (e) {}
+}
+async function loadAllCachedImgs() {
+  try {
+    const db = await openCardDB();
+    const tx = db.transaction("images", "readonly");
+    const store = tx.objectStore("images");
+    const keysReq = store.getAllKeys();
+    keysReq.onsuccess = () => {
+      keysReq.result.forEach(k => {
+        const gReq = store.get(k);
+        gReq.onsuccess = () => { if (gReq.result) IMG_MAP[k] = gReq.result; };
+      });
+      setTimeout(rerenderActive, 80);
+    };
+  } catch (e) {}
+}
+async function clearCachedImgs() {
+  try {
+    const db = await openCardDB();
+    const tx = db.transaction("images", "readwrite");
+    tx.objectStore("images").clear();
+  } catch (e) {}
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+
+async function ingestImageFiles(fileList) {
+  const files = Array.from(fileList).filter(f => /\.(png|jpe?g|webp)$/i.test(f.name));
+  if (!files.length) {
+    document.getElementById("syncImgLog").textContent = "未找到 PNG / JPG / WebP 图片文件。";
+    return;
+  }
+  let updated = 0, added = 0;
+  for (const f of files) {
+    const m = f.name.match(/(wzry-\d+)[_\-\s]*([^\.]+)?/i);
+    if (!m) continue;
+    const id = m[1].toLowerCase();
+    const rawName = (m[2] || id).replace(/\.(png|jpe?g|webp)$/i, "").trim();
+    const dataUrl = await fileToDataUrl(f);
+    IMG_MAP[id] = dataUrl;
+    await saveCachedImg(id, dataUrl);
+    const existing = GENERALS.find(g => g.id === id);
+    if (existing) {
+      updated++;
+    } else {
+      added++;
+      GENERALS.push({
+        id, name: rawName, title: "待重评新卡", faction: "辅", hp: 4,
+        quote: "已通过本地扫描接入，待补充技能原文与重评。",
+        file: f.name, thumb: f.name, tags: ["本地新导入", "待重评"],
+        skills: [{ name: "待录入", type: "新卡", text: "检测到新增牌面图，请点击下方「复制云盘查新指令」由助手提取原文并完成12维评分与Diff体检。" }],
+        scores: { avgPower:7.0, variance:7.0, tempo:7.0, lore:7.0, novelty:7.0, synergy:7.0, ease:7.0, token:7.0, wording:7.0, counterplay:7.0, team:7.0, fun:7.0 },
+        pillars: { balance:70.0, mechanics:70.0, playability:70.0, interactivity:70.0 },
+        total: 70.0, baseRank: GENERALS.length + 1, tier: "C", wordCount: 0, estSeconds: 15,
+        tempoCurve: [7,7,7,7,7,7], status: "待重评", risk: "中风险",
+        cve: 2.0, cveBurst: 3.0, envTier: "界限突破区", cveNote: "占位数据，待提取技能原文后精确拆解。",
+        cveParts: { draw:0.5, slash:0.5, survive:0.5, ctrl:0.5, dmg:0.5, cost:0.5 },
+        whatIfs: [], diffs: [{ skill: "待录入", html: "待读取技能原文后生成措辞 Diff。", clean: "" }],
+        audit: [{ sev: "术语规范", title: "新检测到本地图片", desc: `文件 ${f.name} 已自动加入画廊，待补充技能文本与正式评分。` }],
+        patch: "请用「复制指令」让助手读取该卡原图并生成正式评级。"
+      });
+      CVE_PARTS[id] = { draw:0.5, slash:0.5, survive:0.5, ctrl:0.5, dmg:0.5, cost:0.5 };
+    }
+  }
+  rerenderActive();
+  const msg = `同步完成：已刷新 ${updated} 张已有卡图，新发现 ${added} 张新卡`;
+  document.getElementById("syncImgLog").textContent = msg;
+  showToast("↻ " + msg);
+}
+
+document.getElementById("btnPickFolder")?.addEventListener("click", async () => {
+  if (window.showDirectoryPicker) {
+    try {
+      const dirHandle = await window.showDirectoryPicker();
+      const files = [];
+      for await (const entry of dirHandle.values()) {
+        if (entry.kind === "file") files.push(await entry.getFile());
+      }
+      await ingestImageFiles(files);
+    } catch (e) {
+      if (e && e.name !== "AbortError") document.getElementById("inputCardFiles").click();
+    }
+  } else {
+    document.getElementById("inputCardFiles").click();
+  }
+});
+
+document.getElementById("inputCardFiles")?.addEventListener("change", e => {
+  if (e.target.files && e.target.files.length) ingestImageFiles(e.target.files);
+});
+
+document.getElementById("btnClearCache")?.addEventListener("click", async () => {
+  await clearCachedImgs();
+  document.getElementById("syncImgLog").textContent = "已清空本地图片缓存（刷新页面后恢复内置/相对路径图）。";
+  showToast("已清空本地图片缓存");
+});
+
+document.getElementById("inputJsonFile")?.addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    const parsed = JSON.parse(txt);
+    if (!Array.isArray(parsed) || !parsed.length || !parsed[0].id) throw new Error("JSON 结构不匹配");
+    GENERALS.length = 0;
+    parsed.forEach(item => {
+      GENERALS.push(item);
+      if (item.cveParts) CVE_PARTS[item.id] = { ...item.cveParts };
+    });
+    document.getElementById("syncJsonLog").textContent = `已热更新：${parsed.length} 张武将 (${f.name})`;
+    rerenderActive();
+    showToast(`✓ 已导入 ${parsed.length} 张武将数据`);
+  } catch (err) {
+    document.getElementById("syncJsonLog").textContent = "导入失败：请选择本网站导出的 JSON 格式文件。";
+  }
+});
+
+document.getElementById("btnCopySyncPrompt")?.addEventListener("click", () => {
+  const promptTxt = "请检查 Google Drive「当前牌面」文件夹是否有新增或修改的武将卡，下载原图到本地 cards/，核对技能原文并重新评分，然后更新 sgs_diy_eval.html。";
+  const btn = document.getElementById("btnCopySyncPrompt");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(promptTxt).then(() => showToast("已复制更新指令，直接粘贴发给我即可")).catch(() => fallbackCopy(promptTxt, btn));
+  } else {
+    fallbackCopy(promptTxt, btn);
+  }
+});
+
+loadAllCachedImgs();
+// INIT
+renderOverview();
+</script>
+</body>
+</html>
