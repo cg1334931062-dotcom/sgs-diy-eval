@@ -443,6 +443,325 @@
     .ins-score-big .num { font-size: 26px; }
   }
 
+
+  /* === Mobile-First Interaction Polish (App Shell + Bottom Nav + Sheet Drawer) === */
+  .mobile-bottom-nav,
+  .mobile-more-sheet,
+  .mobile-sheet-backdrop,
+  .mobile-drawer-bar,
+  .mobile-drawer-backdrop,
+  .mobile-scroll-hint {
+    display: none;
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  button, .g-card, .syn-cell, .chip, .nav-btn, .whatif-btn { touch-action: manipulation; }
+
+  @media (max-width: 780px) {
+    /* Compact single-line app header */
+    .topbar-inner {
+      height: 50px !important;
+      flex-wrap: nowrap !important;
+      padding: 0 14px !important;
+      gap: 10px !important;
+    }
+    .nav { display: none !important; }
+    .brand-title { font-size: 14.5px !important; }
+    .brand-mark { width: 28px !important; height: 28px !important; font-size: 13px !important; }
+
+    /* Reserve space for bottom tab bar + iOS home indicator */
+    .wrap {
+      padding: 12px 12px calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* Scroll hint pill on mobile */
+    .mobile-scroll-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--ink-3);
+      background: var(--bg-sub);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 8px;
+    }
+
+    /* Keep dense 20-card SVG charts razor-sharp & swipeable */
+    #chartBenchmark,
+    #chartLadder {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+    #chartBenchmark svg,
+    #chartLadder svg {
+      min-width: 580px !important;
+    }
+    #chartHeatmap,
+    #chartSynMatrix {
+      overscroll-behavior-x: contain;
+    }
+
+    /* Sticky first column for mobile data tables */
+    .table-wrap table th:first-child,
+    .table-wrap table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--surface);
+      box-shadow: 2px 0 6px rgba(28,25,23,0.06);
+    }
+    .table-wrap table thead th:first-child {
+      background: var(--bg-sub);
+      z-index: 3;
+    }
+
+    /* Compact side-by-side PK selector bar */
+    .pk-bar {
+      grid-template-columns: 1fr auto 1fr !important;
+      gap: 6px !important;
+      padding: 10px 8px !important;
+      text-align: center !important;
+    }
+    .pk-side, .pk-side.right {
+      flex-direction: column !important;
+      align-items: center !important;
+      text-align: center !important;
+      gap: 6px !important;
+    }
+    .pk-thumb {
+      width: 44px !important;
+      height: 62px !important;
+    }
+    .pk-vs {
+      width: 32px !important;
+      height: 32px !important;
+      font-size: 12px !important;
+    }
+    .pk-side select, .pk-side .select {
+      font-size: 13px !important;
+      min-height: 32px !important;
+      padding: 4px 6px !important;
+      width: 100% !important;
+      text-align: center;
+    }
+
+    /* Gallery Inspector -> Slide-Up Bottom Sheet Drawer */
+    .mobile-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20,18,16,0.48);
+      backdrop-filter: blur(2px);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: block;
+    }
+    .mobile-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .inspector {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      top: auto !important;
+      z-index: 75 !important;
+      max-height: 86dvh !important;
+      border-radius: 18px 18px 0 0 !important;
+      border-bottom: none !important;
+      padding: 0 14px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+      box-shadow: 0 -10px 35px rgba(20,18,16,0.22) !important;
+      transform: translateY(105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface) !important;
+    }
+    .inspector.sheet-open {
+      transform: translateY(0);
+    }
+    .mobile-drawer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface);
+      padding: 10px 0 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .mobile-drawer-handle {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--line-strong);
+    }
+    .mobile-drawer-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mobile-drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mobile-drawer-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 30px;
+      cursor: pointer;
+    }
+    .mobile-drawer-close {
+      border: 1px solid var(--line);
+      background: var(--ink);
+      color: #F7F5F0;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 30px;
+      cursor: pointer;
+    }
+
+    /* Fixed Bottom Tab Bar */
+    .mobile-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: rgba(247,245,240,0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line-strong);
+      padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -2px 14px rgba(28,25,23,0.06);
+    }
+    .m-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .m-tab svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .m-tab.active {
+      color: var(--ink);
+      background: rgba(28,25,23,0.07);
+    }
+
+    /* "More" Bottom Action Sheet */
+    .mobile-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20,18,16,0.45);
+      backdrop-filter: blur(2px);
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: block;
+    }
+    .mobile-sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .mobile-more-sheet {
+      display: block;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      z-index: 68;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 12px 38px rgba(20,18,16,0.22);
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mobile-more-sheet.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .m-more-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .m-more-item + .m-more-item { margin-top: 2px; }
+    .m-more-item.active {
+      background: var(--bg-sub);
+      border-color: var(--line);
+    }
+    .m-more-sub {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    /* Toast sits above bottom nav */
+    .toast {
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -922,6 +1241,48 @@
   <button class="lightbox-close" id="lightboxClose">关闭 (Esc)</button>
   <img id="lightboxImg" alt="高清牌面预览" src="" />
 </div>
+
+
+<!-- Mobile Bottom Sheet Backdrop for Gallery Inspector -->
+<div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
+
+<!-- Mobile "More" Action Sheet -->
+<div class="mobile-sheet-backdrop" id="mobileSheetBackdrop"></div>
+<div class="mobile-more-sheet" id="mobileMoreSheet" aria-label="更多模块">
+  <button class="m-more-item" data-tab="audit">
+    <span>审计台账</span><span class="m-more-sub">20 张措辞 / 风险汇总</span>
+  </button>
+  <button class="m-more-item" data-tab="synergy">
+    <span>联动矩阵</span><span class="m-more-sub">20×20 协同 / 冲突排查</span>
+  </button>
+  <button class="m-more-item" data-tab="weights">
+    <span>权重实验室</span><span class="m-more-sub">自定义四大支柱权重</span>
+  </button>
+</div>
+
+<!-- Mobile Fixed Bottom Navigation -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="手机端导航">
+  <button class="m-tab active" data-tab="overview">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+    <span>总览</span>
+  </button>
+  <button class="m-tab" data-tab="gallery">
+    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+    <span>牌面</span>
+  </button>
+  <button class="m-tab" data-tab="pk">
+    <svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/></svg>
+    <span>对决</span>
+  </button>
+  <button class="m-tab" data-tab="cvelab">
+    <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8"/></svg>
+    <span>算盘</span>
+  </button>
+  <button class="m-tab" id="mobileMoreBtn" type="button">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+    <span>更多</span>
+  </button>
+</nav>
 
 <script>
 const GENERALS = [{"id": "wzry-020", "cveParts": {"draw": 0.0, "slash": 1.1, "survive": 0.0, "ctrl": 1.2, "dmg": 1.2, "cost": 0.6}, "whatIfs": [{"label": "开局蓄力 1→0 (-0.3)", "delta": {"cost": 0.3}}, {"label": "红牌转化不限手牌 (+0.5)", "delta": {"ctrl": 0.5}}], "diffs": [{"skill": "一骑", "html": "蓄力技（1/3），当你使用或打出的牌点数大于本回合你使用或打出的上一张牌时，你获得1点蓄力点。<ins>（每回合结束时重置上一张牌点数记录。）</ins>出牌阶段限一次，你可以消耗3点蓄力点，视为对一名其他角色使用一张【杀】（无距离和次数限制），此【杀】造成的伤害+1。", "clean": "蓄力技（1/3），当你使用或打出的牌点数大于本回合你使用或打出的上一张牌时，你获得1点蓄力点。（每回合结束时重置上一张牌点数记录。）出牌阶段限一次，你可以消耗3点蓄力点，视为对一名其他角色使用一张【杀】（无距离和次数限制），此【杀】造成的伤害+1。"}, {"skill": "当千", "html": "每轮限一次，你可以将一张红色手牌当【无懈可击】使用。<span style='color:#15803D;font-weight:600'>（原文规范，无需改动）</span>", "clean": "每轮限一次，你可以将一张红色手牌当【无懈可击】使用。"}], "cve": 2.9, "cveBurst": 4.4, "envTier": "现代精品区", "cveNote": "蓄力满点单刀+1伤(≈2.6)+每轮红牌无懈(≈0.8)，扣除点数递增门槛折算常驻约2.9 CVE。", "name": "关羽", "title": "一骑当千", "faction": "战", "hp": 4, "quote": "力量，那是责任的另一个名字。", "file": "wzry-020_关羽.png", "thumb": "wzry-020_关羽.jpg", "tags": ["蓄力技", "转化无懈", "增伤杀"], "skills": [{"name": "一骑", "type": "蓄力技", "text": "蓄力技（1/3），当你使用或打出的牌点数大于本回合你使用或打出的上一张牌时，你获得1点蓄力点。出牌阶段限一次，你可以消耗3点蓄力点，视为对一名其他角色使用一张【杀】（无距离和次数限制），此【杀】造成的伤害+1。"}, {"name": "当千", "type": "主动技", "text": "每轮限一次，你可以将一张红色手牌当【无懈可击】使用。"}], "scores": {"avgPower": 8.2, "variance": 7.6, "tempo": 8.5, "lore": 9.2, "novelty": 8.1, "synergy": 8.4, "ease": 8.6, "token": 8.8, "wording": 8.4, "counterplay": 8.2, "team": 7.8, "fun": 8.9}, "tempoCurve": [6.5, 7.8, 8.6, 8.8, 8.5, 8.2], "status": "黄金标杆", "risk": "低风险", "estSeconds": 18, "audit": [{"sev": "术语规范", "title": "蓄力技跨回合记录提示", "desc": "牌面写明“大于本回合你使用或打出的上一张牌”，线下需留意上一张牌的点数记忆；建议明确“重置”仅在回合结束时生效，并保持与官方蓄力技标记规则一致。"}, {"sev": "线下优化", "title": "红牌转化【无懈可击】节奏健康", "desc": "每轮限一次且仅限手牌，兼顾了防御端博弈与原英雄“霸体/解控”风味，不会出现手牌全红无限康的死局。"}], "patch": "无需大改，仅建议在规则卡补充“蓄力技上限3点、初始1点”说明，若线下对局偏慢可测试开局蓄力点调为0/3。", "pillars": {"balance": 81.0, "mechanics": 85.7, "playability": 86.0, "interactivity": 83.0}, "total": 83.8, "wordCount": 131, "tier": "S", "baseRank": 6}, {"id": "wzry-014", "cveParts": {"draw": 0.0, "slash": 1.4, "survive": 1.6, "ctrl": 0.0, "dmg": 0.6, "cost": 0.8}, "whatIfs": [{"label": "护盾上限取消 (-0.0/+0.6)", "delta": {"survive": 0.6}}, {"label": "【月芒】需弃1牌 (-0.5)", "delta": {"cost": 0.5}}], "diffs": [{"skill": "月盈", "html": "游戏开始时，你获得1点护盾值。弃牌阶段结束时，你可以获得X点护盾值（X为你于此阶段弃置的牌数），护盾值至多补至存活角色数的一半（向上取整）<ins>（已有超额护盾不移除）</ins>。", "clean": "游戏开始时，你获得1点护盾值。弃牌阶段结束时，你可以获得X点护盾值（X为你于此阶段弃置的牌数），护盾值至多补至存活角色数的一半（向上取整，已有超额护盾不移除）。"}, {"skill": "月芒", "html": "出牌阶段限一次，你可以失去X点护盾值，视为对你攻击范围内的<del>X名</del><ins>至多X名</ins>其他角色使用一张【杀】（无次数限制）。", "clean": "出牌阶段限一次，你可以失去X点护盾值，视为对你攻击范围内的至多X名其他角色使用一张【杀】（无次数限制）。"}], "cve": 2.8, "cveBurst": 4.6, "envTier": "现代精品区", "cveNote": "弃牌转化护盾(≈1.4/点)+多目标无次数杀，常规稳态约2.8 CVE，满盾扫射峰值达4.6。", "name": "嫦娥", "title": "寒月公主", "faction": "法", "hp": 4, "quote": "银色的神，他心中并不冷。", "file": "wzry-014_嫦娥.png", "thumb": "wzry-014_嫦娥.jpg", "tags": ["护盾", "多目标杀", "弃牌收益"], "skills": [{"name": "月盈", "type": "被动/触发", "text": "游戏开始时，你获得1点护盾值。弃牌阶段结束时，你可以获得X点护盾值（X为你于此阶段弃置的牌数），护盾值至多补至存活角色数的一半（向上取整）。"}, {"name": "月芒", "type": "主动技", "text": "出牌阶段限一次，你可以失去X点护盾值，视为对你攻击范围内的X名其他角色使用一张【杀】（无次数限制）。"}], "scores": {"avgPower": 8.0, "variance": 7.5, "tempo": 8.0, "lore": 9.0, "novelty": 8.5, "synergy": 9.1, "ease": 8.2, "token": 8.0, "wording": 8.1, "counterplay": 7.9, "team": 6.8, "fun": 8.3}, "tempoCurve": [6.8, 7.6, 8.2, 8.5, 8.4, 7.9], "status": "健康黄金区", "risk": "低风险", "estSeconds": 16, "audit": [{"sev": "术语规范", "title": "护盾上限“补至”表述", "desc": "“护盾值至多补至存活角色数的一半（向上取整）”符合直觉，但若当前护盾已超过上限（如残局减员），建议明确是否保留现有护盾。"}, {"sev": "术语规范", "title": "多目标【杀】措辞微调", "desc": "“视为对你攻击范围内的X名其他角色使用一张【杀】（无次数限制）”在三国杀中属于多目标单张【杀】，建议注明“至多X名”防止场上人数不足时无法发动。"}], "patch": "将【月芒】目标改为“至多X名其他角色”，并在【月盈】注明“此技能不会令你的护盾值高于上限，但已有超额护盾不移除”。", "pillars": {"balance": 78.3, "mechanics": 88.7, "playability": 81.0, "interactivity": 76.7}, "total": 81.2, "wordCount": 120, "tier": "A", "baseRank": 12}, {"id": "wzry-017", "cveParts": {"draw": 0.9, "slash": 0.7, "survive": 1.1, "ctrl": 0.4, "dmg": 0.0, "cost": 0.7}, "whatIfs": [{"label": "移去镜像改为不弃置 (-0.0/+0.8)", "delta": {"survive": 0.8}}, {"label": "交换相等额外摸1牌 (+0.8)", "delta": {"draw": 0.8}}], "diffs": [{"skill": "铸镜", "html": "游戏开始时，你将牌堆顶的三张牌扣置于武将牌上，称为“镜像”。你可以随时观看“镜像”。出牌阶段限一次，你可以交换所有手牌与所有“镜像”。若交换前两者数量相等<ins>且大于0</ins>，本阶段你可以多使用一张【杀】。", "clean": "游戏开始时，你将牌堆顶的三张牌扣置于武将牌上，称为“镜像”。你可以随时观看“镜像”。出牌阶段限一次，你可以交换所有手牌与所有“镜像”。若交换前两者数量相等且大于0，本阶段你可以多使用一张【杀】。"}, {"skill": "见影", "html": "每轮限一次，当你成为其他角色使用牌的唯一目标后，你可以移去一张“镜像”<ins>（置入弃牌堆）</ins>，令此牌对你无效。", "clean": "每轮限一次，当你成为其他角色使用牌的唯一目标后，你可以移去一张“镜像”（置入弃牌堆），令此牌对你无效。"}], "cve": 2.4, "cveBurst": 3.8, "envTier": "界限突破区", "cveNote": "新增【见影】每轮1次免除唯一目标牌(≈1.1 CVE)，代价为永久消耗1张镜像(≈-0.7)；整体跃升至界限突破区间(2.4 CVE)，攻防资源博弈极佳。", "name": "界·镜", "title": "破镜之刃", "faction": "刺", "hp": 3, "quote": "躯体可被复制，但心不尽相同。", "file": "wzry-017_界·镜.png", "thumb": "wzry-017_界·镜.jpg", "tags": ["牌库外区域", "手牌交换", "额外杀次", "唯一目标无效"], "skills": [{"name": "铸镜", "type": "主动技", "text": "游戏开始时，你将牌堆顶的三张牌扣置于武将牌上，称为“镜像”。你可以随时观看“镜像”。出牌阶段限一次，你可以交换所有手牌与所有“镜像”。若交换前两者数量相等，本阶段你可以多使用一张【杀】。"}, {"name": "见影", "type": "触发技", "text": "每轮限一次，当你成为其他角色使用牌的唯一目标后，你可以移去一张“镜像”，令此牌对你无效。"}], "scores": {"avgPower": 7.6, "variance": 7.9, "tempo": 7.8, "lore": 9.3, "novelty": 9.0, "synergy": 9.3, "ease": 8.7, "token": 8.6, "wording": 9.0, "counterplay": 8.4, "team": 6.6, "fun": 8.8}, "tempoCurve": [8.1, 8.2, 8.0, 7.6, 7.0, 6.5], "status": "黄金标杆", "risk": "低风险", "estSeconds": 13, "audit": [{"sev": "术语规范", "title": "【见影】移去牌去向说明", "desc": "建议顺手注明“移去一张‘镜像’（置入弃牌堆）”，保持与官方区外牌规范一致；注意“唯一目标”正确涵盖了【决斗】【拆】【顺】【杀】【乐】等单体牌。"}, {"sev": "线下优化", "title": "双技能资源闭环极佳", "desc": "新版将“3血缺防”彻底补齐：【见影】消耗镜像会减少可交换牌数，迫使玩家在“保命”与“留镜像拼数量相等多刀”之间做高光抉择！"}], "patch": "本次重制非常成功！从上一版偏弱的 1.6 CVE 直接跃升为标准界限突破标杆（2.4 CVE），仅需在【铸镜】补“且大于0”与【见影】补“置入弃牌堆”即可定稿印卡。", "pillars": {"balance": 77.7, "mechanics": 92.0, "playability": 87.7, "interactivity": 79.3}, "total": 84.1, "wordCount": 137, "tier": "S", "baseRank": 4}, {"id": "wzry-033", "cveParts": {"draw": 0.0, "slash": 1.6, "survive": 0.0, "ctrl": 0.7, "dmg": 0.9, "cost": 0.6}, "whatIfs": [{"label": "断大不失技能 (+0.6)", "delta": {"cost": -0.6}}, {"label": "弦月兜底最远角色 (+0.3)", "delta": {"ctrl": 0.3}}], "diffs": [{"skill": "月光", "html": "转换技，出牌阶段限一次，弦月：你可以令一名你攻击范围外的其他角色<ins>（若没有，则改为距离你最远的其他角色）</ins>获得一枚“月”标记。赤月：你可以令与你相邻的角色各获得一枚“月”标记。", "clean": "转换技，出牌阶段限一次，弦月：你可以令一名你攻击范围外的其他角色（若没有，则改为距离你最远的其他角色）获得一枚“月”标记。赤月：你可以令与你相邻的角色各获得一枚“月”标记。"}, {"skill": "新月", "html": "出牌阶段，你可以移去一名其他角色的所有“月”标记，视为对其使用一张【杀】（无距离限制，不计入使用次数）。若此【杀】被【闪】抵消，你失去〖新月〗直到回合结束。<span style='color:#15803D;font-weight:600'>（原文规范）</span>", "clean": "出牌阶段，你可以移去一名其他角色的所有“月”标记，视为对其使用一张【杀】（无距离限制，不计入使用次数）。若此【杀】被【闪】抵消，你失去〖新月〗直到回合结束。"}], "cve": 2.6, "cveBurst": 4.2, "envTier": "界限突破区", "cveNote": "转换技挂标+无距不计次杀，稳定多1刀(≈2.2~2.8 CVE)，断大风险拉低方差但上限高。", "name": "露娜", "title": "月光之女", "faction": "刺", "hp": 4, "quote": "月光啊，闪爆他们！", "file": "wzry-033_露娜.png", "thumb": "wzry-033_露娜.jpg", "tags": ["转换技", "月标记", "连杀断大"], "skills": [{"name": "月光", "type": "转换技", "text": "转换技，出牌阶段限一次，弦月：你可以令一名你攻击范围外的其他角色获得一枚“月”标记。赤月：你可以令与你相邻的角色各获得一枚“月”标记。"}, {"name": "新月", "type": "主动技", "text": "出牌阶段，你可以移去一名其他角色的所有“月”标记，视为对其使用一张【杀】（无距离限制，不计入使用次数）。若此【杀】被【闪】抵消，你失去〖新月〗直到回合结束。"}], "scores": {"avgPower": 7.6, "variance": 7.1, "tempo": 7.9, "lore": 9.6, "novelty": 8.9, "synergy": 9.5, "ease": 8.4, "token": 8.2, "wording": 9.2, "counterplay": 8.9, "team": 6.6, "fun": 9.4}, "tempoCurve": [6.5, 7.6, 8.2, 8.0, 7.7, 7.4], "status": "黄金标杆", "risk": "低风险", "estSeconds": 15, "audit": [{"sev": "术语规范", "title": "转换技与标记表述专业度高", "desc": "“无距离限制，不计入使用次数”以及“被【闪】抵消后失去〖新月〗”完美还原了王者荣耀露娜“断大”机制，措辞高度规范。"}, {"sev": "线下优化", "title": "弦月空目标容错提示", "desc": "残局2~3人时可能不存在“攻击范围外的其他角色”，导致【弦月】难以触发转换。"}], "patch": "表现极为出色！仅需微调【弦月】兜底：若没有攻击范围外的角色，可改为“令一名距离最远的其他角色获得一枚‘月’标记”，防止残局卡转换。", "pillars": {"balance": 75.3, "mechanics": 93.3, "playability": 86.0, "interactivity": 83.0}, "total": 84.0, "wordCount": 145, "tier": "S", "baseRank": 5}, {"id": "wzry-039", "cveParts": {"draw": 0.8, "slash": 0.0, "survive": 1.2, "ctrl": 1.1, "dmg": 1.1, "cost": 1.0}, "whatIfs": [{"label": "【胡笳】限弃1张 (-0.7)", "delta": {"dmg": -0.4, "ctrl": -0.3}}, {"label": "【忘忧】仅选1人 (-0.6)", "delta": {"survive": -0.6}}], "diffs": [{"skill": "胡笳", "html": "出牌阶段限一次，你可以弃置X张手牌，令一名你攻击范围内的其他角色选择一项：①交给你一张装备牌；②失去1点体力；③弃置一张手牌并令其攻击范围内的一名其他角色（你除外）重复此流程（X为正整数，至多重复X次，<del>每名角色限一次</del><ins>本次结算中每名角色限一次；若无合法目标则结算结束</ins>）。", "clean": "出牌阶段限一次，你可以弃置X张手牌，令一名你攻击范围内的其他角色选择一项：①交给你一张装备牌；②失去1点体力；③弃置一张手牌并令其攻击范围内的一名其他角色（你除外）重复此流程（X为正整数，至多重复X次，本次结算中每名角色限一次；若无合法目标则结算结束）。"}, {"skill": "忘忧", "html": "限定技，准备阶段，你可以选择包括你在内的至多X名角色，令其各回复1点体力且可各将一张<del>牌</del><ins>手牌或装备区内的牌</ins>正面朝上置于其武将牌上，称为“忘忧”（X为你装备区内的牌数+1）。一名角色需要使用【桃】时，其可以移去一张“忘忧”<ins>（置入弃牌堆）</ins>，视为使用一张【桃】。", "clean": "限定技，准备阶段，你可以选择包括你在内的至多X名角色，令其各回复1点体力且可各将一张手牌或装备区内的牌正面朝上置于其武将牌上，称为“忘忧”（X为你装备区内的牌数+1）。一名角色需要使用【桃】时，其可以移去一张“忘忧”（置入弃牌堆），视为使用一张【桃】。"}], "cve": 3.2, "cveBurst": 5.1, "envTier": "现代精品区", "cveNote": "【胡笳】弃X换逼装备/掉血链式压制+【忘忧】团队回血备桃，限定回合爆发破5.0 CVE。", "name": "蔡文姬", "title": "福禄无忧", "faction": "辅", "hp": 3, "quote": "承众愿，祈九天！所念必至，所愿必成！", "file": "wzry-039_蔡文姬.png", "thumb": "wzry-039_蔡文姬.jpg", "tags": ["弹弹乐", "链式抉择", "限定技", "忘忧桃"], "skills": [{"name": "胡笳", "type": "主动技", "text": "出牌阶段限一次，你可以弃置X张手牌，令一名你攻击范围内的其他角色选择一项：①交给你一张装备牌；②失去1点体力；③弃置一张手牌并令其攻击范围内的一名其他角色（你除外）重复此流程（X为正整数，至多重复X次，每名角色限一次）。"}, {"name": "忘忧", "type": "限定技", "text": "限定技，准备阶段，你可以选择包括你在内的至多X名角色，令其各回复1点体力且可各将一张牌正面朝上置于其武将牌上，称为“忘忧”（X为你装备区内的牌数+1）。一名角色需要使用【桃】时，其可以移去一张“忘忧”，视为使用一张【桃】。"}], "scores": {"avgPower": 8.4, "variance": 6.9, "tempo": 8.2, "lore": 9.3, "novelty": 9.2, "synergy": 8.7, "ease": 6.0, "token": 7.0, "wording": 6.8, "counterplay": 8.3, "team": 9.4, "fun": 8.8}, "tempoCurve": [7.5, 8.6, 8.8, 8.5, 7.8, 7.2], "status": "高强复杂区", "risk": "中风险", "estSeconds": 34, "audit": [{"sev": "严重歧义", "title": "【胡笳】重复次数与“你除外”边界", "desc": "① 牌面未明确“每名角色限一次”是仅指单次发动内还是整局/整回合；② 当目标选择③但其攻击范围内没有合法角色时，是否视为无法选择③或流程直接结束？"}, {"sev": "严重歧义", "title": "【忘忧】牌来源未注明", "desc": "“各将一张牌正面朝上置于其武将牌上”未写明是“手牌”“装备区牌”还是“牌堆顶牌”，易引发线下争议（通常应写“一张手牌或装备区内的牌”）。"}, {"sev": "线下优化", "title": "弹跳结算链条耗时较长", "desc": "弃置X张后逐一询问装备/掉血/弃牌传递，线下平均单回合结算约34秒，需玩家自行计数剩余弹跳次数。"}], "patch": "① 【胡笳】补充“本次技能结算中每名角色限一次，若无合法下一目标则结束流程”；② 【忘忧】明确“将一张手牌或装备区内的牌正面朝上置于武将牌上”，并明确“忘忧”移去后进入弃牌堆。", "pillars": {"balance": 78.3, "mechanics": 90.7, "playability": 66.0, "interactivity": 88.3}, "total": 80.3, "wordCount": 221, "tier": "A", "baseRank": 15}, {"id": "wzry-043", "cveParts": {"draw": 0.7, "slash": 0.0, "survive": 1.6, "ctrl": 0.5, "dmg": 1.1, "cost": 1.1}, "whatIfs": [{"label": "【时波】改为每2轮/限2次 (-0.7)", "delta": {"survive": -0.7}}, {"label": "【爆弹】伤害 1→2 (+0.9)", "delta": {"dmg": 0.9}}], "diffs": [{"skill": "爆弹", "html": "出牌阶段限一次，你可以将一张手牌<del>正面向上</del><ins>正面朝上</ins>置于一名没有“弹”的其他角色的武将牌上，称为“弹”。当其使用或打出与“弹”花色相同的牌后，其受到你造成的1点伤害，然后<del>移去“弹”</del><ins>将“弹”置入弃牌堆</ins>。", "clean": "出牌阶段限一次，你可以将一张手牌正面朝上置于一名没有“弹”的其他角色的武将牌上，称为“弹”。当其使用或打出与“弹”花色相同的牌后，其受到你造成的1点伤害，然后将“弹”置入弃牌堆。"}, {"skill": "时波", "html": "每轮限一次，一名角色受到伤害后，你可以将一张手牌扣置于其武将牌上。当前回合结束时，<ins>若其存活，</ins>其获得此牌并回复1点体力。", "clean": "每轮限一次，一名角色受到伤害后，你可以将一张手牌扣置于其武将牌上。当前回合结束时，若其存活，其获得此牌并回复1点体力。"}], "cve": 2.8, "cveBurst": 4.2, "envTier": "现代精品区", "cveNote": "【爆弹】1牌换延迟1伤+花色心理封锁(≈0.8 CVE)；【时波】每轮稳定转1牌+延迟回1血(≈2.0 CVE)。合计正中界孙权黄金锚点(2.8 CVE)！", "name": "孙膑", "title": "归墟梦演", "faction": "辅", "hp": 3, "quote": "想回到过去，也想去未来瞅瞅。", "file": "wzry-043_孙膑.png", "thumb": "wzry-043_孙膑.jpg", "tags": ["延时爆弹", "花色封锁", "延时回血", "给牌保人"], "skills": [{"name": "爆弹", "type": "主动技", "text": "出牌阶段限一次，你可以将一张手牌正面向上置于一名没有“弹”的其他角色的武将牌上，称为“弹”。当其使用或打出与“弹”花色相同的牌后，其受到你造成的1点伤害，然后移去“弹”。"}, {"name": "时波", "type": "触发技", "text": "每轮限一次，一名角色受到伤害后，你可以将一张手牌扣置于其武将牌上。当前回合结束时，其获得此牌并回复1点体力。"}], "scores": {"avgPower": 7.9, "variance": 8.0, "tempo": 8.1, "lore": 9.4, "novelty": 8.9, "synergy": 8.6, "ease": 8.5, "token": 8.3, "wording": 8.2, "counterplay": 8.4, "team": 9.2, "fun": 8.5}, "tempoCurve": [7.8, 8.2, 8.3, 8.1, 7.9, 7.6], "status": "黄金标杆", "risk": "低风险", "estSeconds": 14, "audit": [{"sev": "术语规范", "title": "“正面向上”与“移去”规范化", "desc": "官方标准表述为“正面朝上”；且“弹”为实体手牌，触发后建议明确“将‘弹’置入弃牌堆”。"}, {"sev": "术语规范", "title": "【时波】回合结束存活判定", "desc": "若目标在受到伤害后、回合结束前阵亡，扣置牌去向需补全（通常为“若其存活，其获得此牌并回复1点体力；否则此牌置入弃牌堆”）。"}, {"sev": "线下优化", "title": "双延时机制极贴合原英雄", "desc": "1技能延迟炸、2技能延迟抬血，手牌消耗感明确，线下仅需放1张明牌和1张暗牌在目标武将旁，操作负担很低。"}], "patch": "极佳的现代精品级辅助设计！常规稳态正落 2.8 CVE 黄金锚点，仅需微调两处规范用语并留意 2v2 模式下每轮回血+给牌可能略强，可按需测试限制目标每轮最多被【时波】保一次。", "pillars": {"balance": 80.0, "mechanics": 89.7, "playability": 83.3, "interactivity": 87.0}, "total": 84.7, "wordCount": 139, "tier": "S", "baseRank": 2}, {"id": "wzry-044", "cveParts": {"draw": 0.9, "slash": 2.2, "survive": 0.0, "ctrl": 0.0, "dmg": 1.2, "cost": 0.6}, "whatIfs": [{"label": "额外杀封顶+2 (-0.9)", "delta": {"slash": -0.9}}, {"label": "狂热仅限前2张杀 (-0.5)", "delta": {"dmg": -0.5}}], "diffs": [{"skill": "左轮", "html": "你装备区内每有一张牌，你于出牌阶段便可多使用一张【杀】<ins>（至多+2）</ins>。每轮限一次，当你失去装备区内的一张牌后，你可以获得弃牌堆中一张与之<del>副类别</del><ins>子类别</ins>相同的牌<ins>（若有）</ins>。", "clean": "你装备区内每有一张牌，你于出牌阶段便可多使用一张【杀】（至多+2）。每轮限一次，当你失去装备区内的一张牌后，你可以获得弃牌堆中一张与之子类别相同的牌（若有）。"}, {"skill": "狂热", "html": "限定技，出牌阶段，你可以令你于此阶段使用的<del>【杀】</del><ins>前两张【杀】</ins>可额外指定至多两名目标，直到本阶段结束或有角色死亡<ins>（结算中之【杀】仍完成）</ins>。", "clean": "限定技，出牌阶段，你可以令你于此阶段使用的前两张【杀】可额外指定至多两名目标，直到本阶段结束或有角色死亡（结算中之【杀】仍完成）。"}], "cve": 3.7, "cveBurst": 6.4, "envTier": "超模预警区", "cveNote": "每装备+1杀次且可回收，常驻约3.7 CVE接近界徐盛线；【狂热】多目标扫射理论爆发达6.4 CVE。", "name": "马可波罗", "title": "玄木吟", "faction": "射", "hp": 4, "quote": "世界那么大，我想来看看。", "file": "wzry-044_马可波罗.png", "thumb": "wzry-044_马可波罗.jpg", "tags": ["装备联动", "多刀", "回收装备", "限定扫射"], "skills": [{"name": "左轮", "type": "锁定/触发", "text": "你装备区内每有一张牌，你于出牌阶段便可多使用一张【杀】。每轮限一次，当你失去装备区内的一张牌后，你可以获得弃牌堆中一张与之副类别相同的牌。"}, {"name": "狂热", "type": "限定技", "text": "限定技，出牌阶段，你可以令你于此阶段使用的【杀】可额外指定至多两名目标，直到本阶段结束或有角色死亡。"}], "scores": {"avgPower": 8.7, "variance": 6.4, "tempo": 8.3, "lore": 8.5, "novelty": 8.0, "synergy": 9.3, "ease": 8.2, "token": 9.2, "wording": 7.6, "counterplay": 6.8, "team": 6.5, "fun": 9.0}, "tempoCurve": [6.2, 7.8, 9.2, 9.4, 8.9, 8.2], "status": "过强预警", "risk": "高风险", "estSeconds": 20, "audit": [{"sev": "高风险平衡", "title": "双技能叠加爆发上限过高", "desc": "满装备4~5张牌时每回合可使用5~6张【杀】，搭配限定技【狂热】每张额外+2目标，单回合最高理论结算15~18次【杀】指人，配合包养/诸葛连弩类极易清场。"}, {"sev": "严重歧义", "title": "【左轮】“副类别”非标准口语词", "desc": "官方三国杀通常称“子类别”（如武器牌/防具牌/进攻坐骑/防御坐骑/宝物牌），且需明确“若弃牌堆中有之”。"}, {"sev": "术语规范", "title": "“直到有角色死亡”终止时机", "desc": "需明确是在结算中死亡立刻中止后续未结算【杀】的额外目标资格，还是仅限制后续使用的【杀】。"}], "patch": "① 将【左轮】的额外【杀】次数上限设为“至多+2”或改为“奇数/每两张装备+1次”；② “副类别”改为“子类别（装备栏类别）”；③ 【狂热】改为“你于此阶段使用的前两张【杀】可额外指定至多两名目标”。", "pillars": {"balance": 78.0, "mechanics": 86.0, "playability": 83.3, "interactivity": 74.3}, "total": 80.6, "wordCount": 119, "tier": "A", "baseRank": 14}, {"id": "wzry-045", "cveParts": {"draw": 0.0, "slash": 0.8, "survive": 0.0, "ctrl": 2.3, "dmg": 0.9, "cost": 0.6}, "whatIfs": [{"label": "灼日改出牌阶段限1 (-0.8)", "delta": {"ctrl": -0.8}}, {"label": "攻击范围封顶5 (-0.4)", "delta": {"ctrl": -0.4}}], "diffs": [{"skill": "余晖", "html": "游戏开始时，你废除武器栏。你可以将一张武器牌当【杀】使用或打出。你以此法使用或打出【杀】后，或你使用的【杀】造成伤害后，你于<del>武器栏</del><ins>武将牌</ins>上放置1枚“日”标记。你每有1枚“日”标记，攻击范围便+1<ins>（至多+4）</ins>。", "clean": "游戏开始时，你废除武器栏。你可以将一张武器牌当【杀】使用或打出。你以此法使用或打出【杀】后，或你使用的【杀】造成伤害后，你于武将牌上放置1枚“日”标记。你每有1枚“日”标记，攻击范围便+1（至多+4）。"}, {"skill": "灼日", "html": "出牌阶段<ins>限一次</ins>，你可以令一名其他角色进行判定，若判定牌的点数与你的攻击范围之和不小于13，其翻面（<del>每名角色限一次</del><ins>每局游戏每名角色限一次</ins>）。", "clean": "出牌阶段限一次，你可以令一名其他角色进行判定，若判定牌的点数与你的攻击范围之和不小于13，其翻面（每局游戏每名角色限一次）。"}], "cve": 3.4, "cveBurst": 5.2, "envTier": "超模预警区", "cveNote": "武器转杀+射程成长，无限制【灼日】免费翻面(≈2.2/次)推高期望至3.4+ CVE，后期压制力超线。", "name": "后羿", "title": "半神之弓", "faction": "射", "hp": 3, "quote": "苏醒了，猎杀时刻！", "file": "wzry-045_后羿.png", "thumb": "wzry-045_后羿.jpg", "tags": ["废除栏位", "日标记", "判定翻面", "武器转杀"], "skills": [{"name": "余晖", "type": "锁定/转化", "text": "游戏开始时，你废除武器栏。你可以将一张武器牌当【杀】使用或打出。你以此法使用或打出【杀】后，或你使用的【杀】造成伤害后，你于武器栏上放置1枚“日”标记。你每有1枚“日”标记，攻击范围便+1。"}, {"name": "灼日", "type": "主动技", "text": "出牌阶段，你可以令一名其他角色进行判定，若判定牌的点数与你的攻击范围之和不小于13，其翻面（每名角色限一次）。"}], "scores": {"avgPower": 8.3, "variance": 6.2, "tempo": 7.6, "lore": 9.1, "novelty": 9.0, "synergy": 9.0, "ease": 7.8, "token": 7.6, "wording": 7.8, "counterplay": 6.2, "team": 7.5, "fun": 8.4}, "tempoCurve": [5.8, 6.9, 8.1, 8.9, 9.2, 9.4], "status": "过强预警", "risk": "高风险", "estSeconds": 19, "audit": [{"sev": "高风险平衡", "title": "【灼日】无消耗且可反复点名", "desc": "牌面写“每名角色限一次”但未限制“出牌阶段限一次”！当攻击范围成长至6~7时，几乎半数判定直接翻面；在8人局可一回合内连续对多名敌人进行免费翻面判定，压制力过于夸张。"}, {"sev": "严重歧义", "title": "“每名角色限一次”周期未注明", "desc": "未说明是“每回合”“每轮”还是“整局游戏每名角色限一次”，这是线下争议最大的规则漏洞。"}, {"sev": "术语规范", "title": "废除武器栏后放置标记", "desc": "按官方规则，“日”标记放在武将牌上更清晰，避免与“废除栏位不可置入装备”产生视觉混淆。"}], "patch": "① 明确【灼日】限制为“出牌阶段限一次，每名角色限一次（或整局每名角色限一次）”，或增加代价“弃置一张牌/移去1枚日标记”；② 攻击范围上限建议封顶为5，避免后期判定必中翻面。", "pillars": {"balance": 73.7, "mechanics": 90.3, "playability": 77.3, "interactivity": 73.7}, "total": 78.8, "wordCount": 150, "tier": "A", "baseRank": 17}, {"id": "wzry-046", "cveParts": {"draw": 0.6, "slash": 0.0, "survive": 0.7, "ctrl": 1.6, "dmg": 0.0, "cost": 0.4}, "whatIfs": [{"label": "仅友方可拿潮 (+0.4)", "delta": {"draw": 0.4}}, {"label": "潮牌上限 3→2 (-0.5)", "delta": {"ctrl": -0.5}}], "diffs": [{"skill": "宿命", "html": "出牌阶段限一次，你可以将至多三张手牌分别扣置于至多三名其他角色的武将牌上，称为“潮”。其他角色计算与有“潮”的角色的距离时+1。你的准备阶段，你收回所有“潮”<ins>（你阵亡时，将所有“潮”置入弃牌堆）</ins>。", "clean": "出牌阶段限一次，你可以将至多三张手牌分别扣置于至多三名其他角色的武将牌上，称为“潮”。其他角色计算与有“潮”的角色的距离时+1。你的准备阶段，你收回所有“潮”（你阵亡时，将所有“潮”置入弃牌堆）。"}, {"skill": "漩涡", "html": "有“潮”的角色于其出牌阶段开始时，可以获得其武将牌上的所有“潮”。若如此做，此阶段内，你攻击范围内的角色也视为在其攻击范围内。<span style='color:#15803D;font-weight:600'>（原文规范）</span>", "clean": "有“潮”的角色于其出牌阶段开始时，可以获得其武将牌上的所有“潮”。若如此做，此阶段内，你攻击范围内的角色也视为在其攻击范围内。"}], "cve": 2.5, "cveBurst": 3.8, "envTier": "界限突破区", "cveNote": "“潮”牌暂存+防御距+1+队友射程共享，团队综合净收益稳在2.5 CVE左右，波动极低。", "name": "大乔", "title": "白鹤梁神女", "faction": "辅", "hp": 3, "quote": "天空，大海和你的回忆。", "file": "wzry-046_大乔.png", "thumb": "wzry-046_大乔.jpg", "tags": ["潮标记", "防御+1", "远程共享", "手牌暂存"], "skills": [{"name": "宿命", "type": "主动技", "text": "出牌阶段限一次，你可以将至多三张手牌分别扣置于至多三名其他角色的武将牌上，称为“潮”。其他角色计算与有“潮”的角色的距离时+1。你的准备阶段，你收回所有“潮”。"}, {"name": "漩涡", "type": "触发技", "text": "有“潮”的角色于其出牌阶段开始时，可以获得其武将牌上的所有“潮”。若如此做，此阶段内，你攻击范围内的角色也视为在其攻击范围内。"}], "scores": {"avgPower": 7.7, "variance": 8.2, "tempo": 7.9, "lore": 8.6, "novelty": 8.8, "synergy": 9.2, "ease": 7.6, "token": 7.2, "wording": 8.5, "counterplay": 7.8, "team": 9.3, "fun": 8.2}, "tempoCurve": [7.4, 8.0, 8.1, 7.9, 7.6, 7.4], "status": "健康黄金区", "risk": "低风险", "estSeconds": 18, "audit": [{"sev": "术语规范", "title": "扣置牌归属清晰度", "desc": "“分别扣置于至多三名其他角色的武将牌上”表达精确；线下需提醒若敌人拿到“潮”，大乔可决定是否只给队友——事实上敌方也可在自己回合主动获得“潮”白嫖牌。"}, {"sev": "线下优化", "title": "跨座位回收易遗漏", "desc": "最多同时在3名角色处放扣置牌，准备阶段需逐一收回；若大乔阵亡，建议补充“潮”进入弃牌堆的常规说明。"}], "patch": "设计非常优雅的团队辅！唯一建议：若不想敌方白嫖手牌，可将【漩涡】改为“仅限你选择的友方或令其弃置一牌”；或保留双向博弈作为趣味特色。", "pillars": {"balance": 79.3, "mechanics": 88.7, "playability": 77.7, "interactivity": 84.3}, "total": 82.2, "wordCount": 143, "tier": "A", "baseRank": 10}, {"id": "wzry-047", "cveParts": {"draw": 0.7, "slash": 0.0, "survive": 2.0, "ctrl": 0.4, "dmg": 0.5, "cost": 0.5}, "whatIfs": [{"label": "体力 6→4 (-0.7)", "delta": {"survive": -0.7}}, {"label": "反伤后移去塔 (-0.5)", "delta": {"ctrl": -0.4, "dmg": -0.1}}], "diffs": [{"skill": "磁力", "html": "游戏开始时，其他角色各将牌堆顶的一张牌扣置于武将牌上，称为“塔”。有“塔”的角色受到伤害后，可弃置两张手牌，令伤害来源<ins>（若存活）</ins>失去1点体力<ins>并移去此“塔”</ins>。你使用【杀】指定有“塔”的角色为目标后，可获得其“塔”<ins>；若你已受伤，则</ins>回复1点体力。", "clean": "游戏开始时，其他角色各将牌堆顶的一张牌扣置于武将牌上，称为“塔”。有“塔”的角色受到伤害后，可弃置两张手牌，令伤害来源（若存活）失去1点体力并移去此“塔”。你使用【杀】指定有“塔”的角色为目标后，可获得其“塔”；若你已受伤，则回复1点体力。"}], "cve": 3.1, "cveBurst": 4.3, "envTier": "现代精品区", "cveNote": "6血面板折算+“塔”牌拆1拿1回1血(≈3.0/次)+全场弃2伤1反伤威慑，长局韧性极强。", "name": "刘禅", "title": "天才门将", "faction": "辅", "hp": 6, "quote": "少爷我从不坑爹。", "file": "wzry-047_刘禅.png", "thumb": "wzry-047_刘禅.jpg", "tags": ["6血巨坦", "塔标记", "反伤威慑", "回血拆塔"], "skills": [{"name": "磁力", "type": "被动/触发", "text": "游戏开始时，其他角色各将牌堆顶的一张牌扣置于武将牌上，称为“塔”。有“塔”的角色受到伤害后，可弃置两张手牌，令伤害来源失去1点体力。你使用【杀】指定有“塔”的角色为目标后，可获得其“塔”并回复1点体力。"}], "scores": {"avgPower": 7.5, "variance": 7.3, "tempo": 7.2, "lore": 7.6, "novelty": 8.4, "synergy": 7.8, "ease": 8.1, "token": 6.8, "wording": 7.9, "counterplay": 7.0, "team": 8.4, "fun": 7.4}, "tempoCurve": [8.6, 8.2, 7.6, 7.0, 6.2, 5.5], "status": "偏极端待调", "risk": "高风险", "estSeconds": 17, "audit": [{"sev": "高风险平衡", "title": "6血上限+无限回血过高", "desc": "8人局共有7个“塔”，刘禅6血开局+每次出【杀】拆“塔”就拿1牌并回1血，相当于自带7张额外过牌和最多7点回复，极易沦为拖垮整场节奏的“超级血牛”。"}, {"sev": "线下优化", "title": "全场7张扣置牌管理繁琐", "desc": "开局所有其他角色都要从牌堆顶放1张“塔”牌，线下桌子容易混淆武将牌上标记与装备/判定牌。"}, {"sev": "术语规范", "title": "自伤与无来源伤害处理", "desc": "若伤害来源已阵亡或为无来源伤害（如闪电），“令伤害来源失去1点体力”需默认跳过；“弃置两张手牌”为全场共享反伤，大幅拖慢早期进攻意愿。"}], "patch": "① 将体力上限由6下调至4或5；② “回复1点体力”增加前提“若你已受伤”；③ 或将反伤“塔”改为一次消耗型（触发反伤后移去“塔”），大幅提升游戏节奏！", "pillars": {"balance": 73.3, "mechanics": 79.3, "playability": 76.0, "interactivity": 76.0}, "total": 76.0, "wordCount": 101, "tier": "B", "baseRank": 20}, {"id": "wzry-048", "cveParts": {"draw": 0.0, "slash": 0.7, "survive": 2.4, "ctrl": 0.4, "dmg": 0.2, "cost": 1.0}, "whatIfs": [{"label": "守护弃1张牌 (+0.7)", "delta": {"cost": -0.7}}, {"label": "蓄力上限 4→3 (+0.5)", "delta": {"slash": 0.3, "survive": 0.2}}], "diffs": [{"skill": "守护", "html": "出牌阶段限一次，你可以弃置两张<del>手牌</del><ins>牌</ins>，令你和一名其他角色各获得1点护盾值。", "clean": "出牌阶段限一次，你可以弃置两张牌，令你和一名其他角色各获得1点护盾值。"}, {"skill": "狂兽", "html": "蓄力技（0/4），当你造成伤害、受到伤害或发动〖守护〗后，你获得1点蓄力点。出牌阶段限一次，你可以消耗4点蓄力点，将护盾值增加至3点<ins>（若已≥3则不变）</ins>，本阶段你使用【杀】无距离限制且可多使用一张【杀】。", "clean": "蓄力技（0/4），当你造成伤害、受到伤害或发动〖守护〗后，你获得1点蓄力点。出牌阶段限一次，你可以消耗4点蓄力点，将护盾值增加至3点（若已≥3则不变），本阶段你使用【杀】无距离限制且可多使用一张【杀】。"}], "cve": 2.7, "cveBurst": 4.1, "envTier": "界限突破区", "cveNote": "弃2换双盾(≈0.8净赚)+4点蓄力补至3盾并多1无距杀，稳健攻防一体约2.7 CVE。", "name": "张飞", "title": "虎魄", "faction": "辅", "hp": 4, "quote": "心有猛虎！", "file": "wzry-048_张飞.png", "thumb": "wzry-048_张飞.jpg", "tags": ["护盾", "蓄力技", "团队保人", "变身爆发"], "skills": [{"name": "守护", "type": "主动技", "text": "出牌阶段限一次，你可以弃置两张手牌，令你和一名其他角色各获得1点护盾值。"}, {"name": "狂兽", "type": "蓄力技", "text": "蓄力技（0/4），当你造成伤害、受到伤害或发动〖守护〗后，你获得1点蓄力点。出牌阶段限一次，你可以消耗4点蓄力点，将护盾值增加至3点，本阶段你使用【杀】无距离限制且可多使用一张【杀】。"}], "scores": {"avgPower": 7.8, "variance": 8.1, "tempo": 7.7, "lore": 9.3, "novelty": 8.2, "synergy": 9.0, "ease": 8.8, "token": 8.0, "wording": 8.8, "counterplay": 8.0, "team": 8.8, "fun": 8.3}, "tempoCurve": [6.4, 7.2, 8.2, 8.6, 8.1, 7.6], "status": "黄金标杆", "risk": "低风险", "estSeconds": 14, "audit": [{"sev": "术语规范", "title": "护盾值“增加至3点”边界准确", "desc": "相比“获得3点护盾”，“增加至3点”有效防止了护盾无限堆叠；建议补一句“若你护盾值不小于3，则不变”。"}, {"sev": "线下优化", "title": "双计数器轻量协同", "desc": "同时追踪护盾与0/4蓄力，但两项均为直观整数（<=4），线下用骰子/筹码记录非常顺手。"}], "patch": "极佳的攻防一体辅助！若觉得【守护】弃2换双盾略亏牌差，可测试改为“弃置两张牌（含装备）或本回合未造成伤害时摸1张”。", "pillars": {"balance": 78.7, "mechanics": 88.3, "playability": 85.3, "interactivity": 83.7}, "total": 83.8, "wordCount": 128, "tier": "S", "baseRank": 7}, {"id": "wzry-049", "cveParts": {"draw": 0.0, "slash": 0.0, "survive": 1.7, "ctrl": 0.9, "dmg": 2.1, "cost": 1.4}, "whatIfs": [{"label": "全屏伤害 2→1 (-0.9)", "delta": {"dmg": -0.9}}, {"label": "免弃装备牌 (+0.8)", "delta": {"cost": -0.8}}], "diffs": [{"skill": "霸王", "html": "限定技，回合结束时，你可以弃置所有手牌和装备牌。若如此做，直到你的下个回合开始，你<del>防止会令你进入濒死状态的伤害</del><ins>体力值最低锁定为1（不防失去体力）</ins>，且其他角色于其回合内使用的牌结算结束后，若此牌在弃牌堆中，其将之扣置于其武将牌上，称为“霸王”。你的下个回合开始时，你对攻击范围内的所有其他角色各造成2点伤害<ins>，然后将其“霸王”牌全部置入弃牌堆</ins>。你计算与其他角色的距离-X（X为其“霸王”标记数）。", "clean": "限定技，回合结束时，你可以弃置所有手牌和装备牌。若如此做，直到你的下个回合开始，你体力值最低锁定为1（不防失去体力），且其他角色于其回合内使用的牌结算结束后，若此牌在弃牌堆中，其将之扣置于其武将牌上，称为“霸王”。你的下个回合开始时，你对攻击范围内的所有其他角色各造成2点伤害，然后将其“霸王”牌全部置入弃牌堆。你计算与其他角色的距离-X（X为其“霸王”标记数）。"}], "cve": 3.3, "cveBurst": 6.8, "envTier": "超模预警区", "cveNote": "5血+限定技锁血豁免+全屏2点直伤，单轮爆发CVE全池最高(6.8)，但非大招回合略白板。", "name": "项羽", "title": "霸王别姬", "faction": "战", "hp": 5, "quote": "天不容我，我必逆天！", "file": "wzry-049_项羽.png", "thumb": "wzry-049_项羽.jpg", "tags": ["限定技", "5血战神", "锁血反杀", "全屏AOE", "霸王标记"], "skills": [{"name": "霸王", "type": "限定技", "text": "限定技，回合结束时，你可以弃置所有手牌和装备牌。若如此做，直到你的下个回合开始，你防止会令你进入濒死状态的伤害，且其他角色于其回合内使用的牌结算结束后，若此牌在弃牌堆中，其将之扣置于其武将牌上，称为“霸王”。你的下个回合开始时，你对攻击范围内的所有其他角色各造成2点伤害。你计算与其他角色的距离-X（X为其“霸王”标记数）。"}], "scores": {"avgPower": 8.6, "variance": 5.8, "tempo": 7.5, "lore": 9.5, "novelty": 9.3, "synergy": 8.8, "ease": 6.4, "token": 6.2, "wording": 7.2, "counterplay": 7.6, "team": 6.0, "fun": 9.5}, "tempoCurve": [7.0, 7.6, 9.6, 7.8, 6.8, 6.2], "status": "高方差爆点", "risk": "高风险", "estSeconds": 28, "audit": [{"sev": "严重歧义", "title": "结算后“霸王”牌未写明如何清理", "desc": "下个回合开始造成2点伤害后，场上所有其他角色扣置的大量“霸王”牌是否置入弃牌堆？还是永久保留导致永远距离-X？牌面未明确。"}, {"sev": "高风险平衡", "title": "锁血+全屏2伤方差极大", "desc": "开大那一轮对手越出牌、距离越近，结算时几乎全员瞬间吃2点直伤（无视闪防具），翻盘爽感拉满，但若项羽开大前被针对控血或无装备，也可能变成自废武功。"}, {"sev": "术语规范", "title": "“防止会令你进入濒死状态的伤害”边界", "desc": "需明确对“失去体力”不生效，且若受到多点伤害（如酒杀2点时剩1血）是整次伤害全部防止还是仅防溢出部分。"}], "patch": "① 明确“造成伤害后，将所有‘霸王’牌置入弃牌堆”；② 注明“攻击范围此时仅计算基础攻击范围1（因装备已弃置）+距离-X”；③ “防止会令你进入濒死”改为“你体力值至少为1（锁定技豁免伤害至1点，不防失去体力）”。", "pillars": {"balance": 73.0, "mechanics": 92.0, "playability": 66.0, "interactivity": 77.0}, "total": 76.8, "wordCount": 162, "tier": "B", "baseRank": 19}, {"id": "wzry-003", "cveParts": {"draw": 0.6, "slash": 0.7, "survive": 0.9, "ctrl": 0.2, "dmg": 0.0, "cost": 0.3}, "whatIfs": [{"label": "【绽放】不计入使用次数 (+0.7)", "delta": {"slash": 0.7}}, {"label": "“风”改为至多3枚 (+0.3)", "delta": {"survive": 0.3}}], "diffs": [{"skill": "微笑", "html": "锁定技，当你造成或受到伤害后<ins>（若你存活）</ins>，你获得1枚“风”（至多2枚）。其他角色计算与你的距离+X（X为“风”数）。回合开始时，你移去所有“风”。", "clean": "锁定技，当你造成或受到伤害后（若你存活），你获得1枚“风”（至多2枚）。其他角色计算与你的距离+X（X为“风”数）。回合开始时，你移去所有“风”。"}, {"skill": "绽放", "html": "出牌阶段限一次，你可以将一张红色手牌当无距离限制的【杀】使用。若此【杀】未造成伤害，结算结束后，<ins>若此牌在弃牌堆中，</ins>你获得此牌。", "clean": "出牌阶段限一次，你可以将一张红色手牌当无距离限制的【杀】使用。若此【杀】未造成伤害，结算结束后，若此牌在弃牌堆中，你获得此牌。"}], "cveBurst": 3.3, "envTier": "界限突破区", "cveNote": "【微笑】伤害触发临时防御距离+1~2(≈0.9)+【绽放】红牌无距探【闪】未中回弹(≈1.5-0.3)，稳态约2.1 CVE，攻防节奏清爽克制。", "name": "小乔", "title": "恋之微风", "faction": "法", "hp": 3, "quote": "恋爱和战斗，都要勇往直前！", "file": "wzry-003_小乔.png", "thumb": "wzry-003_小乔.jpg", "tags": ["风标记", "防御距+X", "红牌转杀", "回弹回收"], "skills": [{"name": "微笑", "type": "锁定技", "text": "锁定技，当你造成或受到伤害后，你获得1枚“风”（至多2枚）。其他角色计算与你的距离+X（X为“风”数）。回合开始时，你移去所有“风”。"}, {"name": "绽放", "type": "主动技", "text": "出牌阶段限一次，你可以将一张红色手牌当无距离限制的【杀】使用。若此【杀】未造成伤害，结算结束后，你获得此牌。"}], "scores": {"avgPower": 7.3, "variance": 8.2, "tempo": 7.7, "lore": 8.9, "novelty": 8.1, "synergy": 8.5, "ease": 9.2, "token": 8.8, "wording": 8.6, "counterplay": 8.4, "team": 6.4, "fun": 8.0}, "tempoCurve": [7.1, 7.6, 7.9, 7.8, 7.5, 7.2], "status": "黄金标杆", "risk": "低风险", "estSeconds": 11, "audit": [{"sev": "术语规范", "title": "【绽放】回收需补弃牌堆判定", "desc": "“结算结束后，你获得此牌”建议补充“若此牌在弃牌堆中”，防止该转化牌被其他技能移走后引发追溯争议。"}, {"sev": "术语规范", "title": "【微笑】多点伤害触发与存活说明", "desc": "当前表述“受到伤害后”在单次受到2点伤害时仅获得1枚“风”；若希望按点叠加需改为“每受到1点伤害后”，并可注明“（若你存活）”。"}, {"sev": "线下优化", "title": "极其清爽的入门友好模板", "desc": "“风”上限2枚且回合开始清零，几乎零记忆负担；仅需留意在现代精品局中，【绽放】仍计入出牌阶段【杀】次数，进攻上限略保守。"}], "patch": "定稿度极高！仅需在【绽放】补全“若此牌在弃牌堆中”；若后续实测在精品池偏弱，可将【绽放】微调为“不计入使用次数（每回合限一次）”。", "pillars": {"balance": 77.3, "mechanics": 85.0, "playability": 88.7, "interactivity": 76.0}, "total": 81.8, "cve": 2.1, "wordCount": 121, "tier": "A", "baseRank": 11}, {"id": "wzry-010", "cveParts": {"draw": 1.0, "slash": 0.6, "survive": 1.4, "ctrl": 1.1, "dmg": 0.4, "cost": 1.2}, "whatIfs": [{"label": "【比翼】限普通【杀】(-0.6)", "delta": {"draw": -0.3, "ctrl": -0.3}}, {"label": "【护主】仅限防1点伤害 (-0.5)", "delta": {"survive": -0.5}}], "diffs": [{"skill": "雌雄", "html": "锁定技，若你的武器栏未被废除且为空，你视为装备【雌雄双股剑】<ins>（攻击范围为2，不可被弃置或获得）</ins>。你与其他角色视为异性。", "clean": "锁定技，若你的武器栏未被废除且为空，你视为装备【雌雄双股剑】（攻击范围为2，不可被弃置或获得）。你与其他角色视为异性。"}, {"skill": "比翼", "html": "出牌阶段限一次，当你使用【杀】或普通锦囊牌（【借刀杀人】除外）指定唯一目标后，你可以弃置一张与此牌颜色不同的手牌，为此牌额外指定一个<ins>合法</ins>目标。", "clean": "出牌阶段限一次，当你使用【杀】或普通锦囊牌（【借刀杀人】除外）指定唯一目标后，你可以弃置一张与此牌颜色不同的手牌，为此牌额外指定一个合法目标。"}, {"skill": "护主", "html": "当你于回合外受到伤害时，你可以选择一项，防止此伤害：①弃置<del>一张装备牌</del><ins>装备区内的一张牌</ins>并废除对应的装备栏；②失去〖雌雄〗或〖比翼〗。", "clean": "当你于回合外受到伤害时，你可以选择一项，防止此伤害：①弃置装备区内的一张牌并废除对应的装备栏；②失去〖雌雄〗或〖比翼〗。"}], "cveBurst": 5.5, "envTier": "现代精品区", "cveNote": "虚拟【雌雄双股剑】+全员异性(≈0.9)+【比翼】双目标【无中/顺/拆/杀】双触发(≈2.2)+【护主】多次防止回合外伤害(≈1.4)，扣除异色弃牌与废栏/失技代价折算约3.3 CVE。", "name": "干将莫邪", "title": "淬命双剑", "faction": "法", "hp": 3, "quote": "千锤，百炼。", "file": "wzry-010_干将莫邪.png", "thumb": "wzry-010_干将莫邪.jpg", "tags": ["虚拟武器", "双目标锦囊", "防伤保命", "废除栏位"], "skills": [{"name": "雌雄", "type": "锁定技", "text": "锁定技，若你的武器栏未被废除且为空，你视为装备【雌雄双股剑】。你与其他角色视为异性。"}, {"name": "比翼", "type": "主动技", "text": "出牌阶段限一次，当你使用【杀】或普通锦囊牌（【借刀杀人】除外）指定唯一目标后，你可以弃置一张与此牌颜色不同的手牌，为此牌额外指定一个目标。"}, {"name": "护主", "type": "触发技", "text": "当你于回合外受到伤害时，你可以选择一项，防止此伤害：①弃置一张装备牌并废除对应的装备栏；②失去〖雌雄〗或〖比翼〗。"}], "scores": {"avgPower": 8.3, "variance": 7.5, "tempo": 8.2, "lore": 9.4, "novelty": 9.1, "synergy": 9.4, "ease": 7.8, "token": 8.9, "wording": 7.4, "counterplay": 7.8, "team": 8.2, "fun": 9.1}, "tempoCurve": [8.1, 8.6, 8.5, 8.0, 7.3, 6.7], "status": "高强精品区", "risk": "中风险", "estSeconds": 20, "audit": [{"sev": "严重歧义", "title": "【比翼】额外目标合法性与【无中生有】结算", "desc": "牌面未写明“额外指定一个合法目标”，例如【杀】是否受攻击范围限制、【顺手牵羊】是否受距离1限制；对【无中生有】额外指定队友时收益极高，需明确是否允许。"}, {"sev": "严重歧义", "title": "【雌雄】虚拟装备不可拆顺与攻击范围", "desc": "“视为装备【雌雄双股剑】”应明确攻击范围为2且并非实体牌（不能被【过河拆桥】【顺手牵羊】【借刀杀人】指定）；同时废除武器栏后该技能自动失效。"}, {"sev": "术语规范", "title": "【护主】“弃置一张装备牌”来源不明", "desc": "未说明仅限装备区还是含手牌中的装备牌（若弃手牌装备并废除对应栏位，体验差异很大）；规范写法应为“弃置装备区内的一张牌并废除对应的装备栏”。"}, {"sev": "高风险平衡", "title": "【护主】可防任意点数单次伤害", "desc": "配合装备栏与双技能储备，前期面对酒杀或【霸王】全屏2伤时具备极强保命容错；但频繁失技会导致后期沦为白板，形成高开低走博弈。"}], "patch": "机制与IP契合度堪称惊艳！印卡前建议补全三处边界：①【比翼】注明“额外指定一个合法目标”；②【雌雄】注明虚拟武器不可被拆/顺/借刀；③【护主】明确“弃置装备区内的一张牌并废除对应的装备栏”。", "pillars": {"balance": 80.0, "mechanics": 93.0, "playability": 80.3, "interactivity": 83.7}, "total": 84.1, "cve": 3.3, "wordCount": 168, "tier": "S", "baseRank": 3}, {"id": "wzry-029", "cveParts": {"draw": 1.8, "slash": 0.0, "survive": 1.2, "ctrl": 2.0, "dmg": 0.0, "cost": 1.1}, "whatIfs": [{"label": "失败不强化【纱缚】(-1.0)", "delta": {"ctrl": -0.7, "survive": -0.3}}, {"label": "成功仅跳过弃牌阶段 (-0.4)", "delta": {"survive": -0.4}}], "diffs": [{"skill": "纱缚", "html": "每轮限一次，其他角色的出牌阶段开始时，你可以与其拼点。若你赢，其获得你的拼点牌，然后你选择一名除其以外的角色，本阶段其使用牌或发动技能<ins>选择目标</ins>时只能选择其自身或该角色为目标；若你没赢，本阶段其使用【杀】或指定唯一目标的普通锦囊牌时，可以额外指定你为目标<ins>（无距离限制）</ins>。", "clean": "每轮限一次，其他角色的出牌阶段开始时，你可以与其拼点。若你赢，其获得你的拼点牌，然后你选择一名除其以外的角色，本阶段其使用牌或发动技能选择目标时只能选择其自身或该角色为目标；若你没赢，本阶段其使用【杀】或指定唯一目标的普通锦囊牌时，可以额外指定你为目标（无距离限制）。"}, {"skill": "心无", "html": "使命技，每轮限一次，当你拼点结束后，你可以摸X张牌，然后失去1点体力（X为你<ins>摸牌前</ins>当前的体力值）。成功：准备阶段，若你的体力值为1，你回复1点体力，此后你跳过判定阶段和弃牌阶段。失败：当你进入濒死状态时，你<del>回复1点体力</del><ins>将体力值回复至1点</ins><ins>（若未触发成功）</ins>，此后【纱缚】改为每轮限两次，且你拼点的点数+3（至多为K）。", "clean": "使命技，每轮限一次，当你拼点结束后，你可以摸X张牌，然后失去1点体力（X为你摸牌前当前的体力值）。成功：准备阶段，若你的体力值为1，你回复1点体力，此后你跳过判定阶段和弃牌阶段。失败：当你进入濒死状态时，你将体力值回复至1点（若未触发成功），此后【纱缚】改为每轮限两次，且你拼点的点数+3（至多为K）。"}], "cveBurst": 6.2, "envTier": "超模预警区", "cveNote": "【心无】沿途拼点摸3+2牌且成功永久免判定免弃牌/失败免费濒死回1+双倍【纱缚】拼点+3，叠加【纱缚】强控目标，稳态达3.9 CVE（超界徐盛线）！", "name": "西施", "title": "归墟梦演", "faction": "法", "hp": 3, "quote": "看，飞碟！", "file": "wzry-029_西施.png", "thumb": "wzry-029_西施.jpg", "tags": ["使命技", "拼点控场", "强制目标", "双赢进化"], "skills": [{"name": "纱缚", "type": "触发技", "text": "每轮限一次，其他角色的出牌阶段开始时，你可以与其拼点。若你赢，其获得你的拼点牌，然后你选择一名除其以外的角色，本阶段其使用牌或发动技能时只能选择其自身或该角色为目标；若你没赢，本阶段其使用【杀】或指定唯一目标的普通锦囊牌时，可以额外指定你为目标。"}, {"name": "心无", "type": "使命技", "text": "使命技，每轮限一次，当你拼点结束后，你可以摸X张牌，然后失去1点体力（X为你当前的体力值）。成功：准备阶段，若你的体力值为1，你回复1点体力，此后你跳过判定阶段和弃牌阶段。失败：当你进入濒死状态时，你回复1点体力，此后【纱缚】改为每轮限两次，且你拼点的点数+3（至多为K）。"}], "scores": {"avgPower": 8.9, "variance": 6.0, "tempo": 8.6, "lore": 9.2, "novelty": 9.5, "synergy": 9.4, "ease": 6.1, "token": 7.3, "wording": 6.4, "counterplay": 6.2, "team": 8.3, "fun": 9.0}, "tempoCurve": [7.8, 8.8, 9.2, 8.7, 8.2, 7.6], "status": "过强预警", "risk": "高风险", "estSeconds": 29, "audit": [{"sev": "高风险平衡", "title": "双赢使命技+永久免判定免弃牌严重超模", "desc": "成功（回1血+永久跳过判定/弃牌阶段）与失败（濒死直接回血+【纱缚】每轮2次且拼点+3）均为巨大正收益！配合沿途摸X牌自残，综合期望3.9 CVE已越过界徐盛上限锚(3.8)。"}, {"sev": "严重歧义", "title": "【心无】濒死“回复1点体力”与多伤溢出漏洞", "desc": "若西施1血受到2点伤害变为-1血，“回复1点体力”后仍为0点仍在濒死；且未明确是否直接跳过求桃结算，建议改为“将体力值回复至1点”。"}, {"sev": "严重歧义", "title": "【纱缚】封锁目标对AOE/多目标锦囊与技能的边界", "desc": "【南蛮入侵】【万箭齐发】【五谷丰登】等全屏牌与无目标技能是否允许使用？需限定为“选择目标时只能选择其自身或该角色（无法满足则不可使用）”。"}, {"sev": "术语规范", "title": "【纱缚】“额外指定你为目标”的距离与拼点范围", "desc": "未注明西施在攻击范围外时能否被额外指定；且【心无】“当你拼点结束后”会触发于被他人拼点时，需确认是否符合设计意图。"}], "patch": "① 重构【心无】失败分支为中性兜底（仅将体力回复至1点，不追加双倍【纱缚】+3拼点），或削弱成功奖励为仅跳过弃牌阶段；② 【纱缚】补齐“选择目标时”与“无距离限制”；③ 明确“当你拼点结束后”是否仅限【纱缚】。", "pillars": {"balance": 78.3, "mechanics": 93.7, "playability": 66.0, "interactivity": 78.3}, "total": 79.1, "cve": 3.9, "wordCount": 260, "tier": "A", "baseRank": 16}, {"id": "wzry-005", "cveParts": {"draw": 0.6, "slash": 1.3, "survive": 1.4, "ctrl": 0.2, "dmg": 0.3, "cost": 0.9}, "whatIfs": [{"label": "初始改为光1/暗2 (-0.2)", "delta": {"slash": -0.3, "survive": 0.1}}, {"label": "【暗影】限已受伤时回血 (-0.0)", "delta": {"survive": 0.0}}, {"label": "【辉耀】仅额外+1杀 (-0.5)", "delta": {"slash": -0.5}}], "diffs": [{"skill": "一念", "html": "锁定技，游戏开始时，你获得2枚“光”和1枚“暗”。你每造成1点伤害，将1枚“光”转化为“暗”<ins>（若有）</ins>；你每于弃牌阶段外<del>弃置一张牌</del><ins>因弃置失去一张牌</ins>，将1枚“暗”转化为“光”<ins>（若有）</ins>。", "clean": "锁定技，游戏开始时，你获得2枚“光”和1枚“暗”。你每造成1点伤害，将1枚“光”转化为“暗”（若有）；你每于弃牌阶段外因弃置失去一张牌，将1枚“暗”转化为“光”（若有）。"}, {"skill": "神魔", "html": "锁定技，出牌阶段开始时，若你的“光”数大于“暗”数，你获得〖辉耀〗，否则你获得〖暗影〗，均持续至此阶段结束。<span style='color:#15803D;font-weight:600'>（原文规范）</span>", "clean": "锁定技，出牌阶段开始时，若你的“光”数大于“暗”数，你获得〖辉耀〗，否则你获得〖暗影〗，均持续至此阶段结束。"}, {"skill": "辉耀", "html": "<ins>（衍生技）</ins>锁定技，你使用【杀】无距离限制且可以多使用X张【杀】（X为你获得此技能时的“光”数-1）。", "clean": "（衍生技）锁定技，你使用【杀】无距离限制且可以多使用X张【杀】（X为你获得此技能时的“光”数-1）。"}, {"skill": "暗影", "html": "<ins>（衍生技）</ins>出牌阶段限一次，你可以弃置一至X张【杀】，摸等量的牌并回复1点体力（X为你获得此技能时的“暗”数）。", "clean": "（衍生技）出牌阶段限一次，你可以弃置一至X张【杀】，摸等量的牌并回复1点体力（X为你获得此技能时的“暗”数）。"}], "cveBurst": 4.8, "envTier": "现代精品区", "cveNote": "光/暗守恒总计3枚形成精妙摆锤：【辉耀】无距额外1~2杀(≈1.6 CVE)，【暗影】弃1~3杀摸等量+回1血(≈2.0 CVE)，扣除切形态与持【杀】门槛稳态正落2.9 CVE黄金区！", "name": "李信", "title": "一念神魔", "faction": "战", "hp": 4, "quote": "长夜无明，执我为炬。", "file": "wzry-005_李信.png", "thumb": "wzry-005_李信.jpg", "tags": ["双形态", "光暗摆锤", "无距多杀", "重铸回血"], "skills": [{"name": "一念", "type": "锁定技", "text": "锁定技，游戏开始时，你获得2枚“光”和1枚“暗”。你每造成1点伤害，将1枚“光”转化为“暗”；你每于弃牌阶段外弃置一张牌，将1枚“暗”转化为“光”。"}, {"name": "神魔", "type": "锁定技", "text": "锁定技，出牌阶段开始时，若你的“光”数大于“暗”数，你获得〖辉耀〗，否则你获得〖暗影〗，均持续至此阶段结束。"}, {"name": "辉耀", "type": "衍生技", "text": "锁定技，你使用【杀】无距离限制且可以多使用X张【杀】（X为你获得此技能时的“光”数-1）。"}, {"name": "暗影", "type": "衍生技", "text": "出牌阶段限一次，你可以弃置一至X张【杀】，摸等量的牌并回复1点体力（X为你获得此技能时的“暗”数）。"}], "scores": {"avgPower": 8.2, "variance": 8.0, "tempo": 8.4, "lore": 9.7, "novelty": 9.4, "synergy": 9.6, "ease": 8.0, "token": 8.6, "wording": 8.2, "counterplay": 8.1, "team": 7.0, "fun": 9.5}, "tempoCurve": [8.4, 8.5, 8.6, 8.3, 7.9, 7.6], "status": "黄金标杆", "risk": "低风险", "estSeconds": 16, "audit": [{"sev": "术语规范", "title": "【辉耀】【暗影】应标注为衍生/形态技", "desc": "两项技能由〖神魔〗在出牌阶段开始时临时获得，但牌面与初始技能并列排布；建议在卡面用小字标注“（衍生技）”或底色区分，避免新玩家开局误以为四技常驻。"}, {"sev": "术语规范", "title": "【一念】“弃置”归属与空标记保护", "desc": "① “你每于弃牌阶段外弃置一张牌”在官方语境通常不含“被他人【过河拆桥】弃置”，若希望被拆也转光应改为“因弃置失去”；② 建议补“（若有）”应对光/暗已为0时的转化。"}, {"sev": "线下优化", "title": "3枚双面筹码实现零成本形态追踪", "desc": "“光+暗”总数恒为3，线下只需准备3枚双面币/黑白子，翻面即可直观呈现当前形态与X值，操作爽感极强！同时须留意满血时【暗影】是否允许纯重铸【杀】。"}], "patch": "堪称全池标杆级双形态设计！稳态2.9 CVE正中黄金锚点，仅需补齐【一念】的“（若有）”与弃置口径，以及在卡面明确区分〖辉耀〗〖暗影〗为衍生技即可定稿印卡。", "pillars": {"balance": 82.0, "mechanics": 95.7, "playability": 82.7, "interactivity": 82.0}, "total": 85.6, "cve": 2.9, "wordCount": 223, "tier": "S", "baseRank": 1}, {"id": "wzry-027", "cveParts": {"draw": 0.0, "slash": 1.5, "survive": 1.1, "ctrl": 0.4, "dmg": 0.2, "cost": 0.6}, "whatIfs": [{"label": "【天地】蓄力上限改为3 (+0.3)", "delta": {"survive": 0.3}}, {"label": "【盾甲】改为仅能选① (-0.4)", "delta": {"slash": -0.2, "ctrl": -0.2}}, {"label": "【天地】反杀限距离1且弃1牌 (-0.3)", "delta": {"slash": -0.3}}], "diffs": [{"skill": "盾甲", "html": "出牌阶段限一次，你可以令一名其他角色选择一项：①视为对你攻击范围内的一名其他角色使用一张【杀】（无距离限制）；②令你视为对其攻击范围内的一名其他角色使用一张【杀】（无距离限制）<ins>（若无合法目标，则只能选择①）</ins>。以此法使用的【杀】不计入使用次数。", "clean": "出牌阶段限一次，你可以令一名其他角色选择一项：①视为对你攻击范围内的一名其他角色使用一张【杀】（无距离限制）；②令你视为对其攻击范围内的一名其他角色使用一张【杀】（无距离限制）（若无合法目标，则只能选择①）。以此法使用的【杀】不计入使用次数。"}, {"skill": "天地", "html": "蓄力技（0/2），当以〖盾甲〗使用的【杀】造成伤害后，你获得1点蓄力<del>值</del><ins>点</ins>。当你受到伤害时，你可以消耗X点蓄力<del>值</del><ins>点</ins>，令此伤害-X。若此伤害因此减至0，此伤害结算结束时，你可以视为对一名<del>与你距离1以内</del><ins>距离你为1</ins>的其他角色使用一张【杀】。", "clean": "蓄力技（0/2），当以〖盾甲〗使用的【杀】造成伤害后，你获得1点蓄力点。当你受到伤害时，你可以消耗X点蓄力点，令此伤害-X。若此伤害因此减至0，此伤害结算结束时，你可以视为对一名距离你为1的其他角色使用一张【杀】。"}], "cveBurst": 4.2, "envTier": "界限突破区", "cveNote": "【盾甲】稳态每轮提供1张无距不计次视为【杀】(≈1.5 CVE)，【天地】0/2蓄力抵伤兼反杀(≈1.1 CVE)；因选择权在目标角色且蓄力封顶2点，稳态落2.6 CVE黄金区。", "name": "盾山", "title": "无尽之盾", "faction": "辅", "hp": 4, "quote": "不动如山。", "file": "wzry-027_盾山.png", "thumb": "wzry-027_盾山.jpg", "tags": ["蓄力抵伤", "互选借刀", "无距视为杀", "团队前排"], "skills": [{"name": "盾甲", "type": "主动技", "text": "出牌阶段限一次，你可以令一名其他角色选择一项：①视为对你攻击范围内的一名其他角色使用一张【杀】（无距离限制）；②令你视为对其攻击范围内的一名其他角色使用一张【杀】（无距离限制）。以此法使用的【杀】不计入使用次数。"}, {"name": "天地", "type": "蓄力技", "text": "蓄力技（0/2），当以〖盾甲〗使用的【杀】造成伤害后，你获得1点蓄力值。当你受到伤害时，你可以消耗X点蓄力值，令此伤害-X。若此伤害因此减至0，此伤害结算结束时，你可以视为对一名与你距离1以内的其他角色使用一张【杀】。"}], "scores": {"avgPower": 8.6, "variance": 8.2, "tempo": 8.0, "lore": 9.0, "novelty": 8.6, "synergy": 8.8, "ease": 7.4, "token": 8.8, "wording": 7.6, "counterplay": 8.2, "team": 8.8, "fun": 8.4}, "tempoCurve": [7.8, 8.3, 8.5, 8.4, 8.0, 7.6], "status": "黄金标杆", "risk": "低风险", "estSeconds": 15, "audit": [{"sev": "术语规范", "title": "统一“蓄力值”→“蓄力点”", "desc": "官方蓄力技模板通常使用“蓄力点”而非“蓄力值”；统一措辞可与池内其他标记/计数规则保持一致。"}, {"sev": "术语规范", "title": "“与你距离1以内”建议改写为“距离你为1”", "desc": "距离最小值通常为1，改写为“距离你为1”更贴近标准三国杀措辞且更利口述。"}, {"sev": "规则兜底", "title": "补全【盾甲】②残局无合法目标兜底", "desc": "当目标角色的攻击范围内没有其他角色（如单挑或被卡距离）时，需明确“若无合法目标，则只能选择①”，防止选项悬空。"}], "patch": "攻守兼备的优质团队前排，稳态2.6 CVE节奏扎实且互动感强；只需完成三处措辞规范与无目标兜底即可定稿。", "pillars": {"balance": 82.7, "mechanics": 88.0, "playability": 79.3, "interactivity": 84.7}, "total": 83.7, "cve": 2.6, "wordCount": 191, "tier": "S", "baseRank": 8}, {"id": "wzry-030", "cveParts": {"draw": 0.4, "slash": 0.9, "survive": 1.5, "ctrl": 0.6, "dmg": 0.5, "cost": 1.2}, "whatIfs": [{"label": "移除桃园翻面代价 (+0.6)", "delta": {"cost": -0.6}}, {"label": "“音”上限改为3张 (-0.3)", "delta": {"survive": -0.2, "ctrl": -0.1}}, {"label": "取消三异色摸1 (-0.2)", "delta": {"draw": -0.2}}], "diffs": [{"skill": "惊鸿", "html": "当你使用或打出的牌结算结束后，<del>进入弃牌堆前，</del>你可以将之置于武将牌上，称为“音”（至多四张）。", "clean": "当你使用或打出的牌结算结束后，你可以将之置于武将牌上，称为“音”（至多四张）。"}, {"skill": "长恨", "html": "出牌阶段限一次，你可以移去一至三张花色各不相同的“音”<ins>（置入弃牌堆）</ins>，选择一项（X为你移去的“音”数）：①视为对至多X名其他角色使用一张【南蛮入侵】；②视为对至多X名角色使用一张【桃园结义】。此牌结算结束后，若有其他角色因此回复过体力，你将武将牌翻面。若你以此法移去了三张“音”，你摸一张牌。", "clean": "出牌阶段限一次，你可以移去一至三张花色各不相同的“音”（置入弃牌堆），选择一项（X为你移去的“音”数）：①视为对至多X名其他角色使用一张【南蛮入侵】；②视为对至多X名角色使用一张【桃园结义】。此牌结算结束后，若有其他角色因此回复过体力，你将武将牌翻面。若你以此法移去了三张“音”，你摸一张牌。"}], "cveBurst": 4.8, "envTier": "现代精品区", "cveNote": "【惊鸿】存牌不耗额外资源，【长恨】兼具多目标南蛮与桃园的双模调节(≈3.9 CVE毛值)，但异色花色去重门槛与救队友翻面代价(-1.2)将稳态压在健康的2.7 CVE。", "name": "杨玉环", "title": "遇见飞天", "faction": "法", "hp": 3, "quote": "春江花月照人生无穷，弦音流转听山河入梦。", "file": "wzry-030_杨玉环.png", "thumb": "wzry-030_杨玉环.jpg", "tags": ["异色存牌", "双模AOE", "团队群奶", "翻面代价"], "skills": [{"name": "惊鸿", "type": "被动技", "text": "当你使用或打出的牌结算结束后，进入弃牌堆前，你可以将之置于武将牌上，称为“音”（至多四张）。"}, {"name": "长恨", "type": "主动技", "text": "出牌阶段限一次，你可以移去一至三张花色各不相同的“音”，选择一项（X为你移去的“音”数）：①视为对至多X名其他角色使用一张【南蛮入侵】；②视为对至多X名角色使用一张【桃园结义】。此牌结算结束后，若有其他角色因此回复过体力，你将武将牌翻面。若你以此法移去了三张“音”，你摸一张牌。"}], "scores": {"avgPower": 8.1, "variance": 7.6, "tempo": 7.8, "lore": 9.5, "novelty": 8.9, "synergy": 9.0, "ease": 7.2, "token": 7.0, "wording": 7.8, "counterplay": 8.0, "team": 9.2, "fun": 8.6}, "tempoCurve": [6.8, 8.2, 8.6, 8.4, 7.9, 7.4], "status": "健康黄金区", "risk": "低风险", "estSeconds": 18, "audit": [{"sev": "术语规范", "title": "补全“置入弃牌堆”去向说明", "desc": "【长恨】“移去一至三张……‘音’”建议补“（置入弃牌堆）”，确保与依赖弃牌堆的武将（如项羽【霸王】）联动时结算清晰。"}, {"sev": "线下优化", "title": "四花色去重需扇形明摆", "desc": "线下“音”最多4张且【长恨】要求花色各异，建议玩家将“音”正面朝上扇形摊开方便对手与自身快速核验花色。"}, {"sev": "文本精简", "title": "【惊鸿】“进入弃牌堆前”可简化", "desc": "直接写“结算结束后，你可以将之置于武将牌上”即可覆盖常规使用与打出时机，减少口头念读负担。"}], "patch": "IP契合度与团队配合极高的双模辅助；翻面代价与异色门槛把强度锁得很稳，建议补齐“置入弃牌堆”结算口径。", "pillars": {"balance": 78.3, "mechanics": 91.3, "playability": 73.3, "interactivity": 86.0}, "total": 82.2, "cve": 2.7, "wordCount": 203, "tier": "A", "baseRank": 9}, {"id": "wzry-031", "cveParts": {"draw": 1.8, "slash": 1.1, "survive": 0.1, "ctrl": 0.8, "dmg": 0.6, "cost": 0.8}, "whatIfs": [{"label": "【失心】改为摸1存1 (-0.7)", "delta": {"draw": -0.7}}, {"label": "【魅力】②改为仅获1张牌 (-0.5)", "delta": {"draw": -0.5}}, {"label": "【失心】每阶段限用1次 (-0.4)", "delta": {"slash": -0.4}}], "diffs": [{"skill": "魅力", "html": "出牌阶段限一次，你可以交给一名其他角色一张手牌，令其选择一项：①本阶段其不能响应你对其使用的下一张【杀】；②令你获得其<del>两张牌</del><ins>至多两张牌</ins>。", "clean": "出牌阶段限一次，你可以交给一名其他角色一张手牌，令其选择一项：①本阶段其不能响应你对其使用的下一张【杀】；②令你获得其至多两张牌。"}, {"skill": "失心", "html": "弃牌阶段开始时，若你于本回合内未造成伤害且“心”的数量小于2，你可以摸两张牌，然后将一张手牌扣置于武将牌上，称为“心”。出牌阶段，你可以将一张“心”当无距离限制的【杀】使用，此【杀】不计入使用次数<ins>（每阶段可多次发动）</ins>。", "clean": "弃牌阶段开始时，若你于本回合内未造成伤害且“心”的数量小于2，你可以摸两张牌，然后将一张手牌扣置于武将牌上，称为“心”。出牌阶段，你可以将一张“心”当无距离限制的【杀】使用，此【杀】不计入使用次数（每阶段可多次发动）。"}], "cveBurst": 5.6, "envTier": "超模预警区", "cveNote": "“蓄一打一”循环带来极高净收益：【失心】空回合摸2存1兼转化无距不计次【杀】(≈2.5 CVE)，叠加【魅力】给1逼选强命或顺2(≈1.9 CVE)，稳态3.6 CVE已触及超模预警线。", "name": "妲己", "title": "青丘·九尾", "faction": "法", "hp": 3, "quote": "主人，来点精彩的游戏吧！", "file": "wzry-031_妲己.png", "thumb": "wzry-031_妲己.jpg", "tags": ["蓄一打一", "二选一逼迫", "强命点杀", "过牌爆发"], "skills": [{"name": "魅力", "type": "主动技", "text": "出牌阶段限一次，你可以交给一名其他角色一张手牌，令其选择一项：①本阶段其不能响应你对其使用的下一张【杀】；②令你获得其两张牌。"}, {"name": "失心", "type": "被动技", "text": "弃牌阶段开始时，若你于本回合内未造成伤害且“心”的数量小于2，你可以摸两张牌，然后将一张手牌扣置于武将牌上，称为“心”。出牌阶段，你可以将一张“心”当无距离限制的【杀】使用，此【杀】不计入使用次数。"}], "scores": {"avgPower": 6.4, "variance": 7.0, "tempo": 7.6, "lore": 8.8, "novelty": 8.1, "synergy": 8.9, "ease": 8.4, "token": 8.4, "wording": 7.8, "counterplay": 6.8, "team": 6.4, "fun": 8.6}, "tempoCurve": [7.0, 8.8, 8.4, 8.6, 8.0, 7.6], "status": "过强预警", "risk": "中高风险", "estSeconds": 13, "audit": [{"sev": "数值预警", "title": "蓄一打一循环模型明显偏高", "desc": "未伤回合摸2存1（净赚1手牌+1张无距不计次【杀】），下回合直接接【魅力】强命打穿脆皮；建议测试将【失心】调为摸1存1，或限制【魅力】②仅获1张牌。"}, {"sev": "术语规范", "title": "明确【魅力】②不足两张牌的处理", "desc": "若目标只有1张牌（包括刚交给他的那1张），应写作“获得其至多两张牌”或“全部获得”，避免争议。"}, {"sev": "术语规范", "title": "明确【失心】出牌阶段使用频次", "desc": "原文本意为可连续打出多张“心”，建议在结尾补注或改为“你可以将任意张‘心’分别当……”提升清晰度。"}], "patch": "典型“藏锋一回合、次轮核弹点杀”爽卡，但稳态3.6 CVE与强命压制对3血将偏狠；优先下调【失心】摸牌量至1或削弱【魅力】②收益。", "pillars": {"balance": 70.0, "mechanics": 86.0, "playability": 82.0, "interactivity": 72.7}, "total": 77.7, "cve": 3.6, "wordCount": 182, "tier": "B", "baseRank": 18}, {"id": "wzry-051", "cveParts": {"draw": 0.0, "slash": 0.2, "survive": 2.3, "ctrl": 0.0, "dmg": 1.0, "cost": 0.5}, "whatIfs": [{"label": "【正义】改为获得2枚“热” (-0.6)", "delta": {"survive": -0.6}}, {"label": "【正义】补“且已受伤” (+0.2)", "delta": {"survive": 0.2}}, {"label": "【舍生】不限制唯一目标 (+0.3)", "delta": {"dmg": 0.3}}], "diffs": [{"skill": "舍生", "html": "出牌阶段限一次，当你使用【杀】指定唯一目标后，你可以失去1点体力，令此【杀】伤害+1。<span style='color:#15803D;font-weight:600'>（原文规范）</span>", "clean": "出牌阶段限一次，当你使用【杀】指定唯一目标后，你可以失去1点体力，令此【杀】伤害+1。"}, {"skill": "正义", "html": "限定技，当你进入濒死状态时，你可以将体力回复至1点并获得3枚“热”。当你使用【杀】时或成为【杀】的目标后，若你有“热”<ins>且你已受伤</ins>，你移去1枚“热”并回复1点体力。", "clean": "限定技，当你进入濒死状态时，你可以将体力回复至1点并获得3枚“热”。当你使用【杀】时或成为【杀】的目标后，若你有“热”且你已受伤，你移去1枚“热”并回复1点体力。"}], "cveBurst": 5.0, "envTier": "现代精品区", "cveNote": "【舍生】自带主动压血增伤(≈1.0 CVE)，【正义】限定复活至1血加3枚“热”总计等效额外提供约4点续航(≈2.3 CVE)，稳态落3.0 CVE现代精品区上沿。", "name": "程咬金", "title": "热烈之斧", "faction": "战", "hp": 4, "quote": "一个字，干！", "file": "wzry-051_程咬金.png", "thumb": "wzry-051_程咬金.jpg", "tags": ["卖血增伤", "限定复活", "高续航", "直观爽快"], "skills": [{"name": "舍生", "type": "主动技", "text": "出牌阶段限一次，当你使用【杀】指定唯一目标后，你可以失去1点体力，令此【杀】伤害+1。"}, {"name": "正义", "type": "限定技", "text": "限定技，当你进入濒死状态时，你可以将体力回复至1点并获得3枚“热”。当你使用【杀】时或成为【杀】的目标后，若你有“热”，你移去1枚“热”并回复1点体力。"}], "scores": {"avgPower": 7.6, "variance": 7.4, "tempo": 7.8, "lore": 9.4, "novelty": 7.6, "synergy": 9.1, "ease": 8.9, "token": 8.8, "wording": 7.5, "counterplay": 7.8, "team": 6.2, "fun": 8.8}, "tempoCurve": [7.4, 8.0, 8.4, 8.2, 7.6, 7.0], "status": "健康黄金区", "risk": "中风险", "estSeconds": 9, "audit": [{"sev": "规则兜底", "title": "【正义】强烈建议补“且你已受伤”", "desc": "当前为强制触发（“你移去1枚‘热’并回复1点体力”），极端情况下若被回复至满血后再出杀/被杀，会白白浪费“热”标记。"}, {"sev": "数值预警", "title": "复活+3“热”总等效血量偏厚", "desc": "濒死拉回1血再凭3枚“热”额外回3血，等于单局凭空多出一条命，残局单挑拖曳感较强；若后续实测偏肉可下调至2枚“热”。"}, {"sev": "线下优化", "title": "双技能极度直观、零认知负担", "desc": "单局平均操作耗时仅约9秒，非常符合“一个字，干！”的猛男定位，极适合作为牌池新手友好型战士。"}], "patch": "极度畅快且还原IP的经典卖血战士；建议第一时间给【正义】补上“且你已受伤”防止满血空耗“热”标记。", "pillars": {"balance": 76.0, "mechanics": 87.0, "playability": 84.0, "interactivity": 76.0}, "total": 80.8, "cve": 3.0, "wordCount": 141, "tier": "A", "baseRank": 13}];
@@ -2528,6 +2889,176 @@ document.getElementById("btnCopySyncPrompt")?.addEventListener("click", () => {
 loadAllCachedImgs();
 // INIT
 renderOverview();
+
+// === Mobile-First Interaction Controller ===
+(function initMobileUX() {
+  const isMobile = () => window.matchMedia("(max-width: 780px)").matches;
+  const bottomNav = document.getElementById("mobileBottomNav");
+  const moreBtn = document.getElementById("mobileMoreBtn");
+  const moreSheet = document.getElementById("mobileMoreSheet");
+  const sheetBackdrop = document.getElementById("mobileSheetBackdrop");
+  const drawerBackdrop = document.getElementById("mobileDrawerBackdrop");
+  const inspector = document.getElementById("inspectorPanel");
+
+  const MORE_TABS = new Set(["audit", "synergy", "weights"]);
+
+  function syncMobileNav(tab) {
+    if (!bottomNav) return;
+    bottomNav.querySelectorAll(".m-tab[data-tab]").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    if (moreBtn) moreBtn.classList.toggle("active", MORE_TABS.has(tab));
+    if (moreSheet) {
+      moreSheet.querySelectorAll(".m-more-item[data-tab]").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+    }
+  }
+
+  function closeMoreSheet() {
+    if (moreSheet) moreSheet.classList.remove("open");
+    if (sheetBackdrop) sheetBackdrop.classList.remove("open");
+  }
+
+  function openInspectorSheet() {
+    if (!isMobile() || !inspector || !drawerBackdrop) return;
+    inspector.classList.add("sheet-open");
+    drawerBackdrop.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeInspectorSheet() {
+    if (!inspector || !drawerBackdrop) return;
+    inspector.classList.remove("sheet-open");
+    drawerBackdrop.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  function injectDrawerHeader() {
+    if (!inspector) return;
+    const g = GENERALS.find(x => x.id === STATE.selectedId);
+    if (!g) return;
+    let bar = inspector.querySelector(".mobile-drawer-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "mobile-drawer-bar";
+      inspector.prepend(bar);
+    }
+    const idx = GENERALS.findIndex(x => x.id === g.id);
+    bar.innerHTML = `
+      <span class="mobile-drawer-handle"></span>
+      <div class="mobile-drawer-title">${g.name} <span class="mono" style="font-size:12px;color:var(--ink-3)">#${g.baseRank} · ${g.total.toFixed(1)}</span></div>
+      <div class="mobile-drawer-actions">
+        <button class="mobile-drawer-btn" data-step="-1" aria-label="上一张">‹</button>
+        <button class="mobile-drawer-btn" data-step="1" aria-label="下一张">›</button>
+        <button class="mobile-drawer-close" data-close="1">完成</button>
+      </div>
+    `;
+    bar.querySelectorAll("[data-step]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const step = Number(btn.dataset.step);
+        const cards = Array.from(document.querySelectorAll("#cardGrid .g-card"));
+        if (!cards.length) return;
+        let cur = cards.findIndex(c => c.dataset.id === STATE.selectedId);
+        if (cur === -1) cur = 0;
+        const next = (cur + step + cards.length) % cards.length;
+        const nextId = cards[next].dataset.id;
+        STATE.selectedId = nextId;
+        cards.forEach(x => x.classList.toggle("selected", x.dataset.id === nextId));
+        renderInspector();
+        inspector.scrollTop = 0;
+      });
+    });
+    const closeBtn = bar.querySelector("[data-close]");
+    if (closeBtn) closeBtn.addEventListener("click", closeInspectorSheet);
+  }
+
+  // Wrap switchTab to keep mobile bottom nav in sync and close sheets
+  const origSwitchTab = window.switchTab;
+  window.switchTab = function(tab) {
+    closeMoreSheet();
+    closeInspectorSheet();
+    origSwitchTab(tab);
+    syncMobileNav(tab);
+  };
+
+  // Wrap renderInspector to attach mobile drawer header
+  const origRenderInspector = window.renderInspector;
+  window.renderInspector = function() {
+    origRenderInspector();
+    injectDrawerHeader();
+  };
+
+  // Open drawer when tapping a gallery card on mobile
+  const cardGrid = document.getElementById("cardGrid");
+  if (cardGrid) {
+    cardGrid.addEventListener("click", (e) => {
+      if (e.target.closest(".g-card") && isMobile()) {
+        setTimeout(() => {
+          injectDrawerHeader();
+          openInspectorSheet();
+        }, 0);
+      }
+    });
+  }
+
+  // Bottom nav bindings
+  if (bottomNav) {
+    bottomNav.querySelectorAll(".m-tab[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => window.switchTab(btn.dataset.tab));
+    });
+  }
+  if (moreBtn) {
+    moreBtn.addEventListener("click", () => {
+      const opening = !moreSheet.classList.contains("open");
+      if (opening) {
+        moreSheet.classList.add("open");
+        sheetBackdrop.classList.add("open");
+      } else {
+        closeMoreSheet();
+      }
+    });
+  }
+  if (moreSheet) {
+    moreSheet.querySelectorAll(".m-more-item[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => window.switchTab(btn.dataset.tab));
+    });
+  }
+  if (sheetBackdrop) sheetBackdrop.addEventListener("click", closeMoreSheet);
+  if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeInspectorSheet);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeMoreSheet();
+      closeInspectorSheet();
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (!isMobile()) {
+      closeMoreSheet();
+      closeInspectorSheet();
+    }
+  });
+
+  // Add subtle swipe hints above wide charts on mobile
+  [
+    ["chartBenchmark", "↔ 左右滑动查看全部 20 张武将"],
+    ["chartLadder", "↔ 左右滑动查看完整天梯"],
+    ["chartHeatmap", "↔ 左右滑动查看完整维度热力图"],
+    ["chartSynMatrix", "↔ 左右滑动查看完整 20×20 联动矩阵"],
+  ].forEach(([id, text]) => {
+    const el = document.getElementById(id);
+    if (!el || el.previousElementSibling?.classList.contains("mobile-scroll-hint")) return;
+    const hint = document.createElement("div");
+    hint.className = "mobile-scroll-hint";
+    hint.textContent = text;
+    el.parentNode.insertBefore(hint, el);
+  });
+
+  syncMobileNav(STATE.activeTab || "overview");
+  injectDrawerHeader();
+})();
+
 </script>
 </body>
 </html>
