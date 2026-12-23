@@ -361,6 +361,88 @@
     .pk-vs { margin: 0 auto; }
     .brand-sub { display: none; }
   }
+
+  /* Mobile & Responsive Enhancements */
+  html, body { overflow-x: clip; }
+  .panel, .kpi, .grid-2 > *, .grid-12 > *, .gallery-layout > * { min-width: 0; }
+  #chartHeatmap, #chartSynMatrix { -webkit-overflow-scrolling: touch; }
+
+  @media (max-width: 780px) {
+    .topbar-inner {
+      height: auto;
+      flex-wrap: wrap;
+      padding: 10px 14px 8px;
+      gap: 8px 10px;
+    }
+    .brand { flex: 1 1 auto; gap: 9px; }
+    .brand-mark { width: 30px; height: 30px; font-size: 14px; }
+    .brand-title { font-size: 15px; }
+    .sync-btn { padding: 5px 10px; font-size: 11.5px; }
+    .nav {
+      order: 3;
+      width: 100%;
+      gap: 5px;
+      padding: 2px 0 3px;
+      -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+    }
+    .nav-btn { padding: 7px 11px; font-size: 12px; min-height: 34px; flex-shrink: 0; }
+
+    .wrap { padding: 14px 12px 38px; }
+    .page-head { gap: 8px; margin-bottom: 14px; padding-bottom: 10px; }
+    .page-head h1 { font-size: 19px; line-height: 1.3; }
+    .page-head p { font-size: 12px; }
+
+    .kpi-grid { gap: 9px; margin-bottom: 12px; }
+    .kpi { padding: 11px 12px; }
+    .kpi-val { font-size: 22px; }
+    .kpi-sub { font-size: 10.5px; }
+
+    .panel { padding: 13px 13px; margin-bottom: 12px; }
+    .panel-head { flex-wrap: wrap; gap: 6px; margin-bottom: 10px; padding-bottom: 8px; }
+    .panel-title { font-size: 14px; }
+    .panel-desc { font-size: 11px; }
+
+    .toolbar { padding: 9px 10px; gap: 8px; }
+    .btn-group { gap: 5px; width: 100%; }
+    .chip { padding: 6px 10px; font-size: 11.5px; min-height: 32px; }
+    .btn, .whatif-btn { min-height: 34px; }
+    .select, .input { font-size: 16px; min-height: 36px; max-width: 100%; }
+
+    #cveAnchorStrip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    #synKpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    #synHighlights { grid-template-columns: 1fr !important; }
+
+    .pk-bar { padding: 12px; gap: 10px; }
+    .pk-side, .pk-side.right { width: 100%; justify-content: flex-start; text-align: left; }
+    .pk-side select, .pk-side .select { width: 100%; }
+    .pk-thumb { width: 46px; height: 66px; }
+
+    .inspector { padding: 14px; }
+    .table-wrap { -webkit-overflow-scrolling: touch; }
+    thead th, tbody td { padding: 7px 8px; font-size: 11.5px; }
+
+    .sync-modal { padding: 12px; }
+    .sync-card { padding: 16px; max-height: 92dvh; }
+    .lightbox { padding: 14px; }
+    .lightbox img { max-height: 86dvh; max-width: 94vw; }
+    .lightbox-close { top: 12px; right: 12px; }
+  }
+
+  @media (max-width: 520px) {
+    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .g-meta { padding: 7px 8px 8px; }
+    .g-name { font-size: 13.5px; }
+    .g-score-float { top: 6px; right: 6px; font-size: 11px; padding: 2px 6px; }
+    .g-rank-float { top: 6px; left: 6px; font-size: 10px; padding: 1px 5px; }
+
+    .ins-top { grid-template-columns: 1fr; gap: 12px; }
+    .ins-art { max-width: 190px; width: 100%; margin: 0 auto; }
+    .ins-name { font-size: 21px; }
+    .ins-score-big .num { font-size: 26px; }
+  }
+
 </style>
 </head>
 <body>
