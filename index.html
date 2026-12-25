@@ -762,6 +762,43 @@
     }
   }
 
+
+/* IP Switcher Pill (王者荣耀 ⇄ 英雄联盟) */
+.ip-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-soft, #F1F0EC);
+  border: 1px solid var(--border, #E2E0D8);
+  border-radius: 999px;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+.ip-switch a {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--muted, #6B7280);
+  white-space: nowrap;
+  transition: all .15s ease;
+}
+.ip-switch a.active {
+  background: #1C1917;
+  color: #fff;
+}
+.ip-switch a:not(.active):hover {
+  color: #1C1917;
+}
+@media (max-width: 768px) {
+  .ip-switch { margin-left: auto; }
+  .ip-switch a { padding: 3px 8px; font-size: 10px; }
+}
+
 </style>
 </head>
 <body>
@@ -774,6 +811,10 @@
         <div class="brand-title">SgsEval Pro · DIY 武将量化评测平台</div>
         <div class="brand-sub">标的：后一将成名基准 · 27张实卡 · CVE等效模型</div>
       </div>
+    </div>
+    <div class="ip-switch" aria-label="切换卡牌池">
+      <a href="./" class="active">王者</a>
+      <a href="./lol/">LOL</a>
     </div>
     <nav class="nav" id="mainNav">
       <button class="nav-btn active" data-tab="overview">数据总览</button>
@@ -1252,6 +1293,9 @@
   <button class="m-more-item" data-tab="audit">
     <span>审计台账</span><span class="m-more-sub">27 张措辞 / 风险汇总</span>
   </button>
+  <a class="m-more-item" href="./lol/" style="text-decoration:none;color:inherit">
+    <span>切换到英雄联盟杀 DIY</span><span class="m-more-sub">37张 · 军八高强/现代谋将</span>
+  </a>
   <button class="m-more-item" data-tab="synergy">
     <span>联动矩阵</span><span class="m-more-sub">27×27 协同 / 冲突排查</span>
   </button>
